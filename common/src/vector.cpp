@@ -10,4 +10,4 @@ namespace render {
 
   //...
 
-} // namespace render
+}  // namespace render
