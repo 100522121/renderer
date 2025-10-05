@@ -2,6 +2,7 @@
 #include "parser_exception.hpp"
 #include "scene.hpp"
 #include <fstream>
+#include <istream>
 #include <sstream>
 #include <string>
 
@@ -45,19 +46,30 @@ namespace {
 
 }  // anonymous namespace
 
-Scene SceneParser::parse(std::string const & filename) {
+Scene SceneParser::parse_stream(std::istream & stream) {
+  // Método con la funcionalidad general
+  // Será al que llamemos para los tests para no usar memoria
+  // En un escenario real se´ra el que llame parse_file
+
+  Scene my_scene;    // La escena con los objetos
+  std::string line;  // La linea que vamos a ir leyendo
+
+  while (std::getline(stream, line)) {
+    process_line(line, my_scene);
+  }
+
+  return my_scene;
+}
+
+Scene SceneParser::parse_file(std::string const & filename) {
+  // Para el caso real en el que hagamos parse de escena desde archivo
+
+  // lo abrimos en 1er lugar
   std::ifstream my_file(filename);
 
   if (!my_file.is_open()) {
     throw OpenExcep(filename);
   }
 
-  Scene my_scene;
-  std::string line;
-
-  while (std::getline(my_file, line)) {
-    process_line(line, my_scene);
-  }
-
-  return my_scene;
+  return parse_stream(my_file);  // Llamamos a la función general
 }

@@ -7,6 +7,7 @@ target_sources(common
         src/object.cpp
         src/sphere.cpp
         src/cylinder.cpp
+        src/scene.cpp
 )
 
 target_include_directories(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

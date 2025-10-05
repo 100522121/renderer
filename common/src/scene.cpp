@@ -68,6 +68,11 @@ namespace {
       throw LittleParameters("sphere", line);
     }
 
+    std::string extra;
+    if (stream_line >> extra) {
+      throw ExcessiveParameters("sphere", line, extra);
+    }
+
     if (r <= 0) {
       throw InvalidParameters("sphere", line);
     }
@@ -89,6 +94,11 @@ namespace {
 
     if (stream_line.fail()) {
       throw LittleParameters("cylinder", line);
+    }
+
+    std::string extra;
+    if (stream_line >> extra) {
+      throw ExcessiveParameters("cylinder", line, extra);
     }
 
     if (r <= 0) {
