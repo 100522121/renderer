@@ -1,8 +1,9 @@
 #include "scene.hpp"
+#include "cylinder.hpp"
 #include "parser_exception.hpp"
+#include "sphere.hpp"
 #include <material.hpp>
 #include <memory>
-#include <object.hpp>
 #include <sstream>
 #include <string>
 
@@ -101,7 +102,7 @@ namespace {
     }
 
     my_scene.objects.push_back(std::make_unique<Cylinder>(
-        render::vector(x, y, z), r, my_mat->second, render::vector(v1, v2, v3)));
+        render::vector(x, y, z), r, render::vector(v1, v2, v3), my_mat->second));
   }
 
   void add_material(std::stringstream & stream_line, std::string const & line,

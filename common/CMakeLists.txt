@@ -4,6 +4,9 @@ target_sources(common
     PRIVATE 
         src/vector.cpp
         src/scene_parser.cpp
+        src/object.cpp
+        src/sphere.cpp
+        src/cylinder.cpp
 )
 
 target_include_directories(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

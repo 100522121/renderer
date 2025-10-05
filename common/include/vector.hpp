@@ -1,5 +1,5 @@
-#ifndef RENDER_VECTOR_HPP
-#define RENDER_VECTOR_HPP
+#ifndef VECTOR_HPP_
+#define VECTOR_HPP_
 
 #include <cmath>
 
@@ -7,7 +7,7 @@ namespace render {
 
   class vector {
   public:
-    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} {}
+    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} { }
 
     [[nodiscard]] double magnitude() const;
 
@@ -18,4 +18,4 @@ namespace render {
 
 }  // namespace render
 
-#endif
+#endif  // VECTOR_HPP_

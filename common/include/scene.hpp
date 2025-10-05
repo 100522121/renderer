@@ -1,11 +1,14 @@
-#pragma once
+#ifndef SCENE_HPP_
+#define SCENE_HPP_
+
 #include "material.hpp"
-#include "object.hpp"
 #include <map>
 #include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include "object.hpp"
 
 class Scene {
   // Una escena tiene objetos + materiales
@@ -25,3 +28,5 @@ public:
   void add_object(std::stringstream & stream_line, std::string const & line,
                   std::string const & object_type);
 };
+
+#endif
