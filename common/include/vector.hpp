@@ -2,19 +2,29 @@
 #define VECTOR_HPP_
 
 #include <cmath>
+#include <iosfwd>
 
 namespace render {
 
   class vector {
   public:
-    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} { }
+    vector();
 
+    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} { }
     [[nodiscard]] double magnitude() const;
 
-    //...
+    // getters para acceder a las coordenadas
+    [[nodiscard]] double getX() const;
+    [[nodiscard]] double getY() const;
+    [[nodiscard]] double getZ() const;
+
+    // atributos privados
   private:
     double x, y, z;
   };
+
+  std::ostream & operator<<(std::ostream & os, vector const & v);
+  vector operator*(double s, vector const & v);
 
 }  // namespace render
 

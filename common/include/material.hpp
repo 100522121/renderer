@@ -6,52 +6,41 @@
 using render::vector;  // Cambio de adaptación para tests objetos
 
 class Material {
-  // clase genérica de material
 public:
-  Material() = default;  // recomendacion default vscode
+  Material() = default;
+
 };
 
 class Matte : public Material {
-  // clase de material mate
 private:
-  vector reflectance;  // reflectancia en vector rgb
+  vector reflectancia;
 
 public:
-  [[nodiscard]] render::vector getReflectance() const {
-    return reflectance;
-  }  // Cambio de adaptación para tests objetos
-
-  Matte(vector const cr) : reflectance(cr) { }
+  Matte(vector refl) : reflectancia(refl) { }
+  void setReflectancia(vector refl);
+  [[nodiscard]] vector getReflectancia() const;
 };
 
 class Metal : public Material {
   // clase de material mate
 private:
-  vector reflectance;  // reflectancia en vector rgb
-  double diffusion;    // difusión del material
+  vector reflectancia;
+  double diffusion;
+
 public:
-  [[nodiscard]] render::vector getReflectance() const {
-    return reflectance;
-  }  // Cambio de adaptación para tests objetos
-
-  [[nodiscard]] double getDiffusion() const {
-    return diffusion;
-  }  // Cambio de adaptación para tests objetos
-
-  Metal(vector const cr, double cd) : reflectance(cr), diffusion(cd) { }
+  Metal(vector refl, double diff) : reflectancia(refl), diffusion(diff) { }
+  void setReflectancia(vector refl);
+  [[nodiscard]] vector getReflectancia() const;
+  [[nodiscard]] double getDiffusion() const;
 };
 
 class Refractive : public Material {
-  // clase de material mate
 private:
-  double refraction_index;
+  double refraction;
 
 public:
-  [[nodiscard]] double getRefractionIndex() const {
-    return refraction_index;
-  }  // Cambio de adaptación para tests objetos
-
-  Refractive(double cr) : refraction_index(cr) { }
+  Refractive(double refract) : refraction(refract) { }
+  [[nodiscard]] double getRefraction() const;
 };
 
-#endif  // MATERIAL_HPP_
+#endif
