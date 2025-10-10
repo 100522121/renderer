@@ -19,10 +19,22 @@ namespace render {
     return z;
   }
 
+  vector vector::operator/(double s) const {
+    return vector{x / s, y / s, z / s};
+  }
+
   double vector::magnitude() const {
     return std::sqrt(x * x + y * y + z * z);
   }
 
+  vector vector::normalized() const {
+    double const m = magnitude();
+    if (m == 0.0) {
+      return vector{0.0, 0.0, 0.0};
+    }
+    return (*this) / m;
+  }
+  
   //...
 
 }  // namespace render

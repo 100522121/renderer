@@ -1,10 +1,29 @@
-#include "cylinder.hpp"
-#include "material.hpp"
-#include "object.hpp"
-#include "vector.hpp"
-#include <memory>
+#include "../include/cylinder.hpp"
+#include "../include/vector.hpp"
+#include <cmath>
 
-// Implementación del constructor de Cylinder. Alterado para ajustarse a los tests
-Cylinder::Cylinder(render::vector const & cc, double cr, render::vector const & ca,
-                   std::shared_ptr<Material> const & cm)
-    : Object(cc, cr, cm), axis(ca) { }
+using render::vector;
+
+vector Cylinder::getAxis() const {
+  return axis;
+}
+
+double Cylinder::getHeight() const {
+  return height;
+}
+
+vector Cylinder::getSupVector() const {
+  return sup_vector;
+}
+
+vector Cylinder::getSupPoint() const {
+  return sup_point;
+}
+
+vector Cylinder::getInfVector() const {
+  return inf_vector;
+}
+
+vector Cylinder::getInfPoint() const {
+  return inf_point;
+}

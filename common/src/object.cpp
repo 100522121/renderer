@@ -1,17 +1,13 @@
-// Creado para object para ajustar a los tests
+#include "../include/object.hpp"
+#include "../include/vector.hpp"
+#include <cmath>
 
-#include "object.hpp"
-#include "material.hpp"
-#include "vector.hpp"
-#include <memory>
+using render::vector;
 
-Object::Object(render::vector const & cc, double cr, std::shared_ptr<Material> const & cm)
-    : material(cm), center(cc), radius(cr) { }  // El constructor
-
-render::vector Object::getCenter() const {
-  return center;  // el getter del centro
+vector Object::getCenter() const {  // Getters
+  return center;
 }
 
 double Object::getRadius() const {
-  return radius;  // El getter del radio
+  return radius;
 }

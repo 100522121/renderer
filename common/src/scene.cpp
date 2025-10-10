@@ -112,7 +112,7 @@ namespace {
     }
 
     my_scene.objects.push_back(std::make_unique<Cylinder>(
-        render::vector(x, y, z), r, render::vector(v1, v2, v3), my_mat->second));
+        render::vector(x, y, z), r, my_mat->second, render::vector(v1, v2, v3)));
   }
 
   void add_material(std::stringstream & stream_line, std::string const & line,

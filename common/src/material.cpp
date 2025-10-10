@@ -1,6 +1,6 @@
 #include "../include/material.hpp"
-#include <cmath>
 #include "../include/vector.hpp"
+#include <cmath>
 #include <stdexcept>
 
 using render::vector;

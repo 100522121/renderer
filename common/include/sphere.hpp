@@ -1,14 +1,15 @@
 #ifndef SPHERE_HPP_
 #define SPHERE_HPP_
 
+#include "material.hpp"
 #include "object.hpp"
+#include "vector.hpp"
+#include <cmath>
 
 class Sphere : public Object {
   // Clase de la esfera, inheritance a object
 public:
-  Sphere(render::vector const & cc, double cr,
-         std::shared_ptr<Material> const & cm);  // Cambio de adaptación para tests objetos
-  // Solo getter ahora que están todos los atributos en Object
+  Sphere(vector c, double r, std::shared_ptr<Material> const & m) : Object{c, r, m} { }
 };
 
 #endif  // SPHERE_HPP_

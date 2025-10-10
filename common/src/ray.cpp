@@ -1,7 +1,10 @@
 #include "../include/ray.hpp"
+#include "../include/vector.hpp"
 #include <cmath>
 
-Ray::Ray(const render::vector &o, const render::vector &dir) :
+using render::vector;
+
+Ray::Ray(const vector &o, const vector &dir) :
     origin{o}, direction{dir} {}
 
 render::vector Ray::getOrigin() {

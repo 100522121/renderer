@@ -12,3 +12,4 @@ TEST(test_vector, magnitude_positive) {
     const render::vector vec{3.0, 4.0, 0.0};
     EXPECT_EQ(vec.magnitude(), 5.0);
 }
+*/
