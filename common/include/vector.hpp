@@ -28,10 +28,6 @@ namespace render {
     vector & operator*=(double s);
     vector & operator/=(double s);
 
-    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} { }
-
-    [[nodiscard]] vector operator/(double s) const;
-    vector & operator/=(double s);
     [[nodiscard]] double magnitude() const;
     [[nodiscard]] double length() const;
     [[nodiscard]] double squared_magnitude() const;
