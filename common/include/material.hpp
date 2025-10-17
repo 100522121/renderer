@@ -8,29 +8,30 @@ using render::vector;  // Cambio de adaptación para tests objetos
 class Material {
 public:
   Material() = default;
-
 };
 
 class Matte : public Material {
 private:
-  vector reflectancia;
+  vector reflectance;
 
 public:
-  Matte(vector refl) : reflectancia(refl) { }
-  void setReflectancia(vector refl);
-  [[nodiscard]] vector getReflectancia() const;
+  Matte(vector refl) : reflectance(refl) { }
+
+  void setReflectance(vector refl);
+  [[nodiscard]] vector getReflectance() const;
 };
 
 class Metal : public Material {
   // clase de material mate
 private:
-  vector reflectancia;
+  vector reflectance;
   double diffusion;
 
 public:
-  Metal(vector refl, double diff) : reflectancia(refl), diffusion(diff) { }
-  void setReflectancia(vector refl);
-  [[nodiscard]] vector getReflectancia() const;
+  Metal(vector refl, double diff) : reflectance(refl), diffusion(diff) { }
+
+  void setReflectance(vector refl);
+  [[nodiscard]] vector getReflectance() const;
   [[nodiscard]] double getDiffusion() const;
 };
 
@@ -40,6 +41,7 @@ private:
 
 public:
   Refractive(double refract) : refraction(refract) { }
+
   [[nodiscard]] double getRefraction() const;
 };
 

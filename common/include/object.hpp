@@ -16,6 +16,7 @@ protected:
   vector center;
   double radius;
   std::shared_ptr<Material> material;  // relacion 1 a 1
+
   Object(vector c, double r, std::shared_ptr<Material> const & m)
       : center(c), radius(r), material(m) { }
 

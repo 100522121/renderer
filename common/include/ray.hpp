@@ -1,16 +1,17 @@
 #ifndef RAY_HPP
 #define RAY_HPP
 
-#include "vector.hpp" 
+#include "vector.hpp"
 
 class Ray {
 private:
-    render::vector origin;     
-    render::vector direction;  
+  render::vector origin;
+  render::vector direction;
+
 public:
-    Ray(const render::vector &o, const render::vector &dir);
-    render::vector getOrigin();
-    render::vector getDirection();
+  Ray(render::vector const & o, render::vector const & dir);
+  render::vector getOrigin();
+  render::vector getDirection();
 };
 
 #endif

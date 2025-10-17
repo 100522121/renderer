@@ -1,4 +1,4 @@
-#include "vector.hpp"
+#include "../common/include/vector.hpp"
 #include <cmath>
 #include <gtest/gtest.h>
 #include <sstream>

@@ -5,35 +5,35 @@
 
 using render::vector;
 
-vector Matte::getReflectancia() const {
-  return reflectancia;
+vector Matte::getReflectance() const {
+  return reflectance;
 }
 
-void Matte::setReflectancia(vector refl) {
+void Matte::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
       (refl.getY() >= 0 and refl.getY() <= 1) and
       (refl.getZ() >= 0 and refl.getZ() <= 1))
   {
-    reflectancia = refl;
+    reflectance = refl;
   } else {
     throw std::invalid_argument("El valor debe estar entre 0 y 1");
   }
 }
 
-vector Metal::getReflectancia() const {
-  return reflectancia;
+vector Metal::getReflectance() const {
+  return reflectance;
 }
 
 double Metal::getDiffusion() const {
   return diffusion;
 }
 
-void Metal::setReflectancia(vector refl) {
+void Metal::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
       (refl.getY() >= 0 and refl.getY() <= 1) and
       (refl.getZ() >= 0 and refl.getZ() <= 1))
   {
-    reflectancia = refl;
+    reflectance = refl;
   } else {
     throw std::invalid_argument("El valor debe estar entre 0 y 1");
   }
