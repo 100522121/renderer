@@ -1,0 +1,32 @@
+#include "../include/point_of_view.hpp"
+#include <cmath>
+#include <numbers>
+
+void PointOfView::calc_projection_window() {
+  const vector focal      = position - target;  // (v_f)
+  const double focal_dist = focal.magnitude();  // (d_f)
+  const vector focal_norm = focal.normalized();
+
+  // Altura y anchura de la ventana de proyección
+  const double fov_rads = fov * (std::numbers::pi / 180);
+  height_p        = 2.0 * std::tan(fov_rads / 2.0) * focal_dist;
+  width_p         = height_p * (static_cast<double>(width) / height);
+
+  // Vectores directores de la ventana
+  const vector u   = (north.cross(focal_norm)).normalized();
+  const vector v   = focal_norm.cross(u);
+  horizontal = width_p * u;
+  vertical   = height_p * -v;
+
+  // Vectores de desplazamiento y origen de la ventana de proyección
+  const vector delta_x = horizontal / width;
+  const vector delta_y = vertical / height;
+  origin         = position - focal - 0.5 * (horizontal + vertical) + 0.5 * (delta_x + delta_y);
+}
+
+int PointOfView::getHeight() const { return height; }
+double PointOfView::getWidth_p() const { return width_p; }
+double PointOfView::getHeight_p() const { return height_p; }
+vector PointOfView::getHorizontal() const { return horizontal; }
+vector PointOfView::getVertical() const { return vertical; }
+vector PointOfView::getOrigin() const { return origin; }

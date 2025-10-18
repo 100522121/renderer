@@ -19,6 +19,10 @@ namespace render {
     return z;
   }
 
+  vector vector::operator-() const {
+    return vector{-x, -y, -z};
+  }
+
   vector vector::operator+(vector const & v) const {
     return vector{x + v.x, y + v.y, z + v.z};
   }

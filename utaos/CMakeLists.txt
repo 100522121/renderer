@@ -10,6 +10,7 @@ set(CURRENT_DIR_SRC_FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/test_cylinder.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_ray.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_config_parser.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/test_point_of_view.cpp"
 )
 
 # add_unit_test_target(

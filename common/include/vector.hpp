@@ -18,6 +18,7 @@ namespace render {
     [[nodiscard]] double getZ() const;
 
     // operaciones aritméticas
+    [[nodiscard]] vector operator-() const;
     [[nodiscard]] vector operator+(vector const & v) const;
     [[nodiscard]] vector operator-(vector const & v) const;
     [[nodiscard]] vector operator*(double s) const;
