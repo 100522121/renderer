@@ -1,0 +1,25 @@
+#ifndef RANDOM_HPP_
+#define RANDOM_HPP_
+
+#include "vector.hpp"
+#include <random>
+
+// necesitamos un numero entre 0 y 1 , como randint(0,1)
+inline double random_double() {
+  static std::mt19937 generator;
+  static std::uniform_real_distribution<double> distribution(0.0, 1.0);
+  return distribution(generator);
+}
+
+// Ahora uno para la difusion unitaria
+inline render::vector random_in_unit_sphere() {
+  while (true) {
+    auto p =
+        render::vector(random_double() * 2 - 1, random_double() * 2 - 1, random_double() * 2 - 1);
+    if (p.squared_magnitude() < 1) {
+      return p;
+    }
+  }
+}
+
+#endif  // RANDOM_HPP_

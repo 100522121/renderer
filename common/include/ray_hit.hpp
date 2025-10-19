@@ -13,9 +13,9 @@ struct ray_hit {
 
   render::vector point;                // donde chocas
   render::vector normal;               // define orientación
-  double t;                            // distancia total
+  double t = 0.0;                      // distancia total
   std::shared_ptr<Material> material;  // material del objeto
-  bool front_face;                     // true si es cara frontal, false si es cara trasera
+  bool front_face = false;             // true si es cara frontal, false si es cara trasera
 
   // vamos a hacer que nuestro vector normal apunte contra el rayo
 

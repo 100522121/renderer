@@ -19,15 +19,15 @@ private:
 public:
   // Adaptación de la clase entera para tests objetos
   Cylinder(vector const & c, double r, std::shared_ptr<Material> const & cm, vector const & a)
-      : Object{c, r, cm}, axis{a}, height{a.magnitude()},
-        sup_vector{a},
-        inf_vector{-a.getX(), -a.getY(), -a.getZ()}
-  {
+      : Object{c, r, cm}, axis{a}, height{a.magnitude()}, sup_vector{a},
+        inf_vector{-a.getX(), -a.getY(), -a.getZ()} {
     vector const half_height_norm = height * 0.5 * a.normalized();  // Cálculos con "a" normalizado
     sup_point                     = c + half_height_norm;
     inf_point                     = c - half_height_norm;
   }
 
+  bool intersect(Ray const & r, double t_min, double t_max,
+                 ray_hit & hit) const override;  // lo tenemos en objeto, aqui tambien
   [[nodiscard]] vector getAxis() const;
   [[nodiscard]] double getHeight() const;
   [[nodiscard]] vector getSupVector() const;

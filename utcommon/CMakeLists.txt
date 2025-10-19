@@ -6,6 +6,7 @@ set(COMMON_SRC_FILES
   "${CMAKE_SOURCE_DIR}/common/src/ray.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/config_parser.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/point_of_view.cpp"
+  "${CMAKE_SOURCE_DIR}/common/src/sphere.cpp"
 )
 
 set(CURRENT_DIR_SRC_FILES 
