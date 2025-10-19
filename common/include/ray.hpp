@@ -10,8 +10,8 @@ private:
 
 public:
   Ray(render::vector const & o, render::vector const & dir);
-  render::vector getOrigin();
-  render::vector getDirection();
+  [[nodiscard]] render::vector getOrigin() const;
+  [[nodiscard]] render::vector getDirection() const;
 };
 
 #endif

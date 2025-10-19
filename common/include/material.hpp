@@ -1,6 +1,7 @@
 #ifndef MATERIAL_HPP_
 #define MATERIAL_HPP_
 
+#include "ray.hpp"
 #include "vector.hpp"
 
 using render::vector;  // Cambio de adaptación para tests objetos
@@ -43,6 +44,8 @@ public:
   Refractive(double refract) : refraction(refract) { }
 
   [[nodiscard]] double getRefraction() const;
+  [[nodiscard]] Ray scatter(Ray const & ray_original, vector const & inter_point,
+                vector const & inter_norm) const;
 };
 
 #endif
