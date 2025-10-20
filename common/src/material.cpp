@@ -1,13 +1,17 @@
 #include "../include/material.hpp"
 #include "../include/random.hpp"
 #include "../include/ray.hpp"
+#include "../include/ray_hit.hpp"  // Añadido para tener la definición completa de ray_hit
 #include "../include/vector.hpp"
-#include "random.hpp"
 #include <algorithm>  // para std::min
 #include <cmath>
 #include <stdexcept>
 
 using render::vector;
+
+// =================================================================================
+// Implementaciones para la clase Matte
+// =================================================================================
 
 vector Matte::getReflectance() const {
   return reflectance;
@@ -23,6 +27,30 @@ void Matte::setReflectance(vector refl) {
     throw std::invalid_argument("El valor debe estar entre 0 y 1");
   }
 }
+
+// --- TU NUEVA IMPLEMENTACIÓN ---
+bool Matte::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                    Ray & scattered) const {
+  (void)
+      r_in;  // No usamos el rayo de entrada para el material mate, pero debe estar por la interfaz
+
+  // La nueva dirección es la normal de la superficie + un vector aleatorio en una esfera unitaria
+  auto scatter_direction = rec.normal + random_in_unit_sphere().normalized();
+
+  // Si el vector aleatorio es opuesto a la normal, el resultado podría ser casi cero.
+  // Lo gestionamos para evitar problemas numéricos.
+  if (scatter_direction.squared_magnitude() < 1e-8) {
+    scatter_direction = rec.normal;
+  }
+
+  scattered   = Ray(rec.point, scatter_direction);
+  attenuation = reflectance;  // La atenuación (color) es la reflectancia del material
+  return true;                // Un material mate siempre dispersa la luz
+}
+
+// =================================================================================
+// Implementaciones para la clase Metal
+// =================================================================================
 
 vector Metal::getReflectance() const {
   return reflectance;
@@ -43,51 +71,72 @@ void Metal::setReflectance(vector refl) {
   }
 }
 
+// --- ADAPTACIÓN DEL CÓDIGO DE JUAN A LA NUEVA INTERFAZ ---
+bool Metal::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                    Ray & scattered) const {
+  // La lógica de reflexión especular de Juan se mantiene
+  vector const reflected = r_in.getDirection().normalized() -
+                           2.0 * r_in.getDirection().normalized().dot(rec.normal) * rec.normal;
+
+  // El nuevo rayo tiene un origen en el punto de impacto y una dirección que es la reflexión +
+  // difusión
+  scattered = Ray(rec.point, reflected + diffusion * random_in_unit_sphere());
+
+  // La atenuación es la reflectancia del metal
+  attenuation = reflectance;
+
+  // Un rayo se dispersa solo si el nuevo vector de dirección apunta hacia afuera de la superficie
+  return scattered.getDirection().dot(rec.normal) > 0;
+}
+
+// =================================================================================
+// Implementaciones para la clase Refractive
+// =================================================================================
+
 double Refractive::getRefraction() const {
   return refraction;
 }
 
-Ray Refractive::scatter(Ray const & ray_original, vector const & inter_point,
-                        vector const & inter_norm) const {
-  vector const dir_unit = ray_original.getDirection().normalized();
-  vector reflx_dir;
+namespace {  // Funciones auxiliares para la lógica de refracción
 
-  // Determinar el ángulo de refracción θ
-  double const cos_theta = std::min(-dir_unit.dot(inter_norm), 1.0);
-  double const sin_theta = std::sqrt(1.0 - cos_theta * cos_theta);
-
-  // Índice de refracción corregido (ρ')
-  bool const entrando    = (dir_unit.dot(inter_norm) < 0);  // ¿El rayo entra o sale del material?
-  double const rho_prime = entrando ? (1.0 / refraction) : refraction;
-
-  // Casos para determinar la dirección de reflexión
-  if (rho_prime * sin_theta > 1.0) {
-    reflx_dir = dir_unit - 2.0 * dir_unit.dot(inter_norm) * inter_norm;
-  } else {
-    vector const u = rho_prime * (dir_unit + cos_theta * inter_norm);
-    vector const v = -std::sqrt(std::abs(1.0 - u.magnitude() * u.magnitude())) * inter_norm;
-    reflx_dir      = u + v;
+  // Usa la aproximación de Schlick para la reflectancia variable con el ángulo
+  double reflectance_schlick(double cosine, double ref_idx) {
+    auto r0 = (1 - ref_idx) / (1 + ref_idx);
+    r0      = r0 * r0;
+    return r0 + (1 - r0) * std::pow(1 - cosine, 5);
   }
 
-  // La nueva dirección del rayo es reflx_dir
-  return {inter_point, reflx_dir};
-}
+}  // namespace
 
-Ray Metal::scatter(Ray const & ray_entering, vector const & point, vector const & normal) const {
-  // La función para hacer scatter, reflejar, el rayo sobre el metal
+bool Refractive::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                         Ray & scattered) const {
+  // Los materiales dieléctricos/refractivos no tienen color, por lo que no atenúan el color.
+  attenuation = vector(1.0, 1.0, 1.0);
 
-  // primero hay que calcular d1r, que es la direccion de refelxion inicial
+  // Determina si el rayo entra o sale del objeto para calcular el ratio de refracción
+  double const refraction_ratio = rec.front_face ? (1.0 / refraction) : refraction;
 
-  vector const dir_unit =
-      ray_entering.getDirection()
-          .normalized();  // la direccion original igual que hicimos para refractive
+  vector const unit_direction = r_in.getDirection().normalized();
+  double const cos_theta      = std::min((-unit_direction).dot(rec.normal), 1.0);
+  double const sin_theta      = std::sqrt(1.0 - cos_theta * cos_theta);
 
-  vector const d1r =
-      dir_unit - 2.0 * dir_unit.dot(normal) * normal;  // la direccion de reflexion inicial
+  // Comprueba si la refracción es posible (ley de Snell)
+  // ¡CORRECCIÓN AQUÍ! Se añade 'const'
+  bool const cannot_refract = refraction_ratio * sin_theta > 1.0;
+  vector direction;
 
-  // Ahora dr, que es el vector de refleixion final con difusión random
+  // Decide si el rayo se refleja (reflexión total interna) o se refracta
+  if (cannot_refract or reflectance_schlick(cos_theta, refraction_ratio) > random_double()) {
+    // El rayo se refleja
+    direction = unit_direction - 2.0 * unit_direction.dot(rec.normal) * rec.normal;
+  } else {
+    // El rayo se refracta
+    vector const r_out_perp = refraction_ratio * (unit_direction + cos_theta * rec.normal);
+    vector const r_out_parallel =
+        -std::sqrt(std::abs(1.0 - r_out_perp.squared_magnitude())) * rec.normal;
+    direction = r_out_perp + r_out_parallel;
+  }
 
-  vector const v_random = random_in_unit_sphere() * diffusion;  // vector random
-  vector const dr       = (d1r + v_random).normalized();
-  return {point, dr};
+  scattered = Ray(rec.point, direction);
+  return true;  // El rayo siempre se dispersa (ya sea por reflexión o refracción)
 }

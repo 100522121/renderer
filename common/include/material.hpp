@@ -2,13 +2,25 @@
 #define MATERIAL_HPP_
 
 #include "ray.hpp"
+#include "ray_hit.hpp"
 #include "vector.hpp"
 
-using render::vector;  // Cambio de adaptación para tests objetos
+using render::vector;
+struct ray_hit;  // Forward declaration
 
 class Material {
 public:
-  Material() = default;
+  // Corrección de Clang-Tidy: Aplicar la "Regla de los Cinco"
+  Material()                             = default;
+  Material(Material const &)             = default;
+  Material(Material &&)                  = default;
+  Material & operator=(Material const &) = default;
+  Material & operator=(Material &&)      = default;
+  virtual ~Material()                    = default;
+
+  // Interfaz común para todos los materiales
+  [[nodiscard]] virtual bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                                     Ray & scattered) const = 0;
 };
 
 class Matte : public Material {
@@ -20,10 +32,12 @@ public:
 
   void setReflectance(vector refl);
   [[nodiscard]] vector getReflectance() const;
+
+  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                             Ray & scattered) const override;
 };
 
 class Metal : public Material {
-  // clase de material mate
 private:
   vector reflectance;
   double diffusion;
@@ -35,10 +49,9 @@ public:
   [[nodiscard]] vector getReflectance() const;
   [[nodiscard]] double getDiffusion() const;
 
-  // método para reflejar en metálico
-
-  [[nodiscard]] Ray scatter(Ray const & ray_entering, vector const & point,
-                            vector const & normal) const;
+  // Adaptación a la nueva interfaz
+  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                             Ray & scattered) const override;
 };
 
 class Refractive : public Material {
@@ -49,8 +62,10 @@ public:
   Refractive(double refract) : refraction(refract) { }
 
   [[nodiscard]] double getRefraction() const;
-  [[nodiscard]] Ray scatter(Ray const & ray_original, vector const & inter_point,
-                            vector const & inter_norm) const;
+
+  // Adaptación a la nueva interfaz
+  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
+                             Ray & scattered) const override;
 };
 
 #endif
