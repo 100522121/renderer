@@ -34,6 +34,11 @@ public:
   void setReflectance(vector refl);
   [[nodiscard]] vector getReflectance() const;
   [[nodiscard]] double getDiffusion() const;
+
+  // método para reflejar en metálico
+
+  [[nodiscard]] Ray scatter(Ray const & ray_entering, vector const & point,
+                            vector const & normal) const;
 };
 
 class Refractive : public Material {
@@ -45,7 +50,7 @@ public:
 
   [[nodiscard]] double getRefraction() const;
   [[nodiscard]] Ray scatter(Ray const & ray_original, vector const & inter_point,
-                vector const & inter_norm) const;
+                            vector const & inter_norm) const;
 };
 
 #endif

@@ -1,6 +1,8 @@
 #include "../include/material.hpp"
+#include "../include/random.hpp"
 #include "../include/ray.hpp"
 #include "../include/vector.hpp"
+#include "random.hpp"
 #include <algorithm>  // para std::min
 #include <cmath>
 #include <stdexcept>
@@ -45,8 +47,7 @@ double Refractive::getRefraction() const {
   return refraction;
 }
 
-Ray Refractive::scatter(Ray const & ray_original,
-                        vector const & inter_point,
+Ray Refractive::scatter(Ray const & ray_original, vector const & inter_point,
                         vector const & inter_norm) const {
   vector const dir_unit = ray_original.getDirection().normalized();
   vector reflx_dir;
@@ -70,4 +71,23 @@ Ray Refractive::scatter(Ray const & ray_original,
 
   // La nueva dirección del rayo es reflx_dir
   return {inter_point, reflx_dir};
+}
+
+Ray Metal::scatter(Ray const & ray_entering, vector const & point, vector const & normal) const {
+  // La función para hacer scatter, reflejar, el rayo sobre el metal
+
+  // primero hay que calcular d1r, que es la direccion de refelxion inicial
+
+  vector const dir_unit =
+      ray_entering.getDirection()
+          .normalized();  // la direccion original igual que hicimos para refractive
+
+  vector const d1r =
+      dir_unit - 2.0 * dir_unit.dot(normal) * normal;  // la direccion de reflexion inicial
+
+  // Ahora dr, que es el vector de refleixion final con difusión random
+
+  vector const v_random = random_in_unit_sphere() * diffusion;  // vector random
+  vector const dr       = (d1r + v_random).normalized();
+  return {point, dr};
 }

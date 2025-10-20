@@ -50,6 +50,41 @@ TEST(test_metal, diffusion) {
   EXPECT_DOUBLE_EQ(metal.getDiffusion(), 1.5);
 }
 
+TEST(test_metal, scatter_perfect_reflection) {
+  // TC01: El material refleja sin difusion (difusion de 0)
+  vector const refl{0.8, 0.8, 0.8};
+  Metal const metal(refl, 0.0);  // sin difusión
+
+  Ray const incoming({0.0, 0.0, 0.0}, {0.0, 0.0, -1.0});
+  vector const inter_point{0.0, 0.0, 0.0};
+  vector const inter_norm{0.0, 0.0, 1.0};
+
+  Ray const scattered = metal.scatter(incoming, inter_point, inter_norm);
+
+  EXPECT_NEAR(scattered.getDirection().getX(), 0.0, 1e-8);
+  EXPECT_NEAR(scattered.getDirection().getY(), 0.0, 1e-8);
+  EXPECT_NEAR(scattered.getDirection().getZ(), 1.0, 1e-8);
+}
+
+TEST(test_metal, scatter_with_fuzz) {
+  // TC02: Probamos con algo de difusión
+  vector const refl{0.9, 0.9, 0.9};
+  Metal const metal(refl, 0.5);  // con algo de difusión
+
+  Ray const incoming({0.0, 0.0, 0.0}, {1.0, 0.0, -1.0});
+  vector const inter_point{0.0, 0.0, 0.0};
+  vector const inter_norm{0.0, 0.0, 1.0};
+
+  Ray const scattered = metal.scatter(incoming, inter_point, inter_norm);
+
+  double const dx  = scattered.getDirection().getX();
+  double const dy  = scattered.getDirection().getY();
+  double const dz  = scattered.getDirection().getZ();
+  double const len = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+  EXPECT_GT(len, 0.0);
+}
+
 // ---------- Material Refractive
 TEST(test_refractive, refraction) {
   Refractive const refr(1.5);
@@ -57,50 +92,46 @@ TEST(test_refractive, refraction) {
   EXPECT_DOUBLE_EQ(refr.getRefraction(), 1.5);
 }
 
-TEST(test_refractive, scatter_perpendicular) {        // Rayo perpendicular
-    const Refractive refr(1.5);
-    const Ray incoming_ray({0, 0, 0}, {0, 0, 1});
-    const vector inter_point{0, 0, 1};
-    const vector inter_norm{0, 0, 1};
+TEST(test_refractive, scatter_perpendicular) {  // Rayo perpendicular
+  Refractive const refr(1.5);
+  Ray const incoming_ray({0, 0, 0}, {0, 0, 1});
+  vector const inter_point{0, 0, 1};
+  vector const inter_norm{0, 0, 1};
 
-    const Ray scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
+  Ray const scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
 
-    EXPECT_NEAR(scattered.getDirection().getX(), 0.0, 1e-8);
-    EXPECT_NEAR(scattered.getDirection().getY(), 0.0, 1e-8);
-    EXPECT_NEAR(scattered.getDirection().getZ(), -1.0, 1e-8);
+  EXPECT_NEAR(scattered.getDirection().getX(), 0.0, 1e-8);
+  EXPECT_NEAR(scattered.getDirection().getY(), 0.0, 1e-8);
+  EXPECT_NEAR(scattered.getDirection().getZ(), -1.0, 1e-8);
 }
 
-TEST(test_refractive, scatter_oblique) {              // Rayo oblicuo
-    const Refractive refr(1.5);
-    const Ray incoming_ray({0, 0, 0}, {1, 0, -1});
-    const vector inter_point{0, 0, 0};
-    const vector inter_norm{0, 0, 1};
+TEST(test_refractive, scatter_oblique) {  // Rayo oblicuo
+  Refractive const refr(1.5);
+  Ray const incoming_ray({0, 0, 0}, {1, 0, -1});
+  vector const inter_point{0, 0, 0};
+  vector const inter_norm{0, 0, 1};
 
-    const Ray scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
+  Ray const scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
 
-    const double len = std::sqrt(
-        scattered.getDirection().getX() * scattered.getDirection().getX() +
-        scattered.getDirection().getY() * scattered.getDirection().getY() +
-        scattered.getDirection().getZ() * scattered.getDirection().getZ()
-    );
+  double const len = std::sqrt(scattered.getDirection().getX() * scattered.getDirection().getX() +
+                               scattered.getDirection().getY() * scattered.getDirection().getY() +
+                               scattered.getDirection().getZ() * scattered.getDirection().getZ());
 
-    EXPECT_GT(len, 0.0);
+  EXPECT_GT(len, 0.0);
 }
 
-TEST(test_refractive, total_internal_reflection) {    // Rayo muy oblicuo, caso 1
-    const Refractive refr(1.5);
-    const Ray incoming_ray({0, 0, 0}, {0.99, 0, -0.1});  
-    const vector inter_point{0, 0, 0};
-    const vector inter_norm{0, 0, 1};
+TEST(test_refractive, total_internal_reflection) {  // Rayo muy oblicuo, caso 1
+  Refractive const refr(1.5);
+  Ray const incoming_ray({0, 0, 0}, {0.99, 0, -0.1});
+  vector const inter_point{0, 0, 0};
+  vector const inter_norm{0, 0, 1};
 
-    const Ray scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
+  Ray const scattered = refr.scatter(incoming_ray, inter_point, inter_norm);
 
-    const double len = std::sqrt(
-        scattered.getDirection().getX() * scattered.getDirection().getX() +
-        scattered.getDirection().getY() * scattered.getDirection().getY() +
-        scattered.getDirection().getZ() * scattered.getDirection().getZ()
-    );
+  double const len = std::sqrt(scattered.getDirection().getX() * scattered.getDirection().getX() +
+                               scattered.getDirection().getY() * scattered.getDirection().getY() +
+                               scattered.getDirection().getZ() * scattered.getDirection().getZ());
 
-    EXPECT_GT(len, 0.0);
-    EXPECT_LT(scattered.getDirection().getZ(), 0.0);  // Componente Z opuesta
+  EXPECT_GT(len, 0.0);
+  EXPECT_LT(scattered.getDirection().getZ(), 0.0);  // Componente Z opuesta
 }
