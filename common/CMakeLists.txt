@@ -13,6 +13,7 @@ target_sources(common
         src/point_of_view.cpp
         src/sphere.cpp
         src/trace.cpp
+        src/ppm.cpp
 )
 
 target_include_directories(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
