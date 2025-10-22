@@ -7,6 +7,7 @@ set(COMMON_SRC_FILES
   "${CMAKE_SOURCE_DIR}/common/src/config_parser.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/point_of_view.cpp"
   "${CMAKE_SOURCE_DIR}/common/src/sphere.cpp"
+  "${CMAKE_SOURCE_DIR}/common/src/trace.cpp"
 )
 
 set(CURRENT_DIR_SRC_FILES 
@@ -18,6 +19,7 @@ set(CURRENT_DIR_SRC_FILES
   "${CMAKE_CURRENT_SOURCE_DIR}/test_ray.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_config_parser.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/test_point_of_view.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/test_trace.cpp"
 )
 
 add_unit_test_target(

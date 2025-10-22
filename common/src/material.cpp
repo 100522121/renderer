@@ -13,9 +13,7 @@ using render::vector;
 // Implementaciones para la clase Matte
 // =================================================================================
 
-vector Matte::getReflectance() const {
-  return reflectance;
-}
+vector Matte::getReflectance() const { return reflectance; }
 
 void Matte::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
@@ -52,13 +50,8 @@ bool Matte::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
 // Implementaciones para la clase Metal
 // =================================================================================
 
-vector Metal::getReflectance() const {
-  return reflectance;
-}
-
-double Metal::getDiffusion() const {
-  return diffusion;
-}
+vector Metal::getReflectance() const { return reflectance; }
+double Metal::getDiffusion() const { return diffusion; }
 
 void Metal::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
@@ -93,9 +86,7 @@ bool Metal::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
 // Implementaciones para la clase Refractive
 // =================================================================================
 
-double Refractive::getRefraction() const {
-  return refraction;
-}
+double Refractive::getRefraction() const { return refraction; }
 
 namespace {  // Funciones auxiliares para la lógica de refracción
 

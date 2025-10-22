@@ -3,8 +3,10 @@
 #include "../common/include/ray_hit.hpp"
 #include "../common/include/scene.hpp"
 #include "../common/include/trace.hpp"
+#include "../common/include/vector.hpp"
 #include <cmath>
 #include <gtest/gtest.h>
+#include <utility>  // para std::move
 #include <memory>
 
 using render::vector;
@@ -16,7 +18,7 @@ public:
 
   bool intersect(Ray const & r, double t_min, double t_max, ray_hit & rec) const override {
     (void) t_max;
-    double t = 1.0;
+    const double t = 1.0;
     if (t < t_min) {
       return false;
     }
@@ -34,11 +36,11 @@ private:
 };
 
 TEST(TraceTests, BackgroundUpDownGradient) {
-  Scene s;
-  TraceParams p;
+  const Scene s;
+  const TraceParams p;
 
-  Ray up(vector{0, 0, 0}, vector{0, 1, 0});
-  Ray down(vector{0, 0, 0}, vector{0, -1, 0});
+  const Ray up(vector{0, 0, 0}, vector{0, 1, 0});
+  const Ray down(vector{0, 0, 0}, vector{0, -1, 0});
 
   auto c_up   = background_color(up, p);
   auto c_down = background_color(down, p);
@@ -49,8 +51,8 @@ TEST(TraceTests, BackgroundUpDownGradient) {
 }
 
 TEST(TraceTests, DepthZeroBlack) {
-  Scene s;
-  Ray r(vector{0, 0, 0}, vector{0, 1, 0});
+  const Scene s;
+  const Ray r(vector{0, 0, 0}, vector{0, 1, 0});
   auto col = trace(r, s, 0);
   EXPECT_DOUBLE_EQ(col.getX(), 0.0);
   EXPECT_DOUBLE_EQ(col.getY(), 0.0);
@@ -62,8 +64,8 @@ TEST(TraceTests, PerfectMetalReflection) {
   auto m = std::make_shared<Metal>(vector{0.8, 0.6, 0.2}, 0.0);
   s.objects.push_back(std::make_unique<MockHitObject>(m, vector{0, 0, 1}));
 
-  Ray ray(vector{0, 0, 0}, vector{0, 0, -1});
-  TraceParams p;
+  const Ray ray(vector{0, 0, 0}, vector{0, 0, -1});
+  const TraceParams p;
   auto c = trace(ray, s, 5, p);
   EXPECT_GE(c.getX(), 0.0);
   EXPECT_LE(c.getX(), 1.0);
@@ -74,7 +76,7 @@ TEST(TraceTests, DiffuseMatteScatterGivesValidColor) {
   auto m = std::make_shared<Matte>(vector{0.5, 0.5, 0.5});
   s.objects.push_back(std::make_unique<MockHitObject>(m, vector{0, 1, 0}));
 
-  Ray r(vector{0, 0, 0}, vector{0, -1, 0});
+  const Ray r(vector{0, 0, 0}, vector{0, -1, 0});
   auto col = trace(r, s, 10);
   EXPECT_GE(col.getX(), 0.0);
   EXPECT_LE(col.getX(), 1.0);
@@ -89,7 +91,7 @@ TEST(TraceTests, RefractiveMaterialValidScatter) {
   auto m = std::make_shared<Refractive>(1.5);
   s.objects.push_back(std::make_unique<MockHitObject>(m, vector{0, 0, 1}));
 
-  Ray r(vector{0, 0, 0}, vector{0.5, 0, -1});
+  const Ray r(vector{0, 0, 0}, vector{0.5, 0, -1});
   auto col = trace(r, s, 3);
   EXPECT_FALSE(std::isnan(col.getX()));
   EXPECT_FALSE(std::isnan(col.getY()));
@@ -101,7 +103,7 @@ TEST(TraceTests, MaxDepthTerminatesRecursion) {
   auto m = std::make_shared<Matte>(vector{0.9, 0.1, 0.1});
   s.objects.push_back(std::make_unique<MockHitObject>(m, vector{0, 0, 1}));
 
-  Ray r(vector{0, 0, 0}, vector{0, 0, -1});
+  const Ray r(vector{0, 0, 0}, vector{0, 0, -1});
   auto c = trace(r, s, 1);
   EXPECT_GE(c.getX(), 0.0);
   EXPECT_LE(c.getX(), 1.0);
@@ -116,7 +118,7 @@ TEST(TraceTests, MultipleObjectsMixedMaterials) {
   s.objects.push_back(
       std::make_unique<MockHitObject>(std::make_shared<Refractive>(1.3), vector{1, 0, 0}));
 
-  Ray r(vector{0, 0, 0}, vector{0.5, 0.5, -1});
+  const Ray r(vector{0, 0, 0}, vector{0.5, 0.5, -1});
   auto c = trace(r, s, 10);
   EXPECT_GE(c.getX(), 0.0);
   EXPECT_LE(c.getX(), 1.0);

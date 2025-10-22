@@ -4,10 +4,5 @@
 
 using render::vector;
 
-vector Object::getCenter() const {  // Getters
-  return center;
-}
-
-double Object::getRadius() const {
-  return radius;
-}
+vector Object::getCenter() const { return center; }
+double Object::getRadius() const { return radius; }
