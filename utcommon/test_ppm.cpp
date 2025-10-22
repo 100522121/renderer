@@ -38,7 +38,8 @@ TEST(test_ppm, write_and_verify_test_1) {
   std::getline(ifs, line);
   EXPECT_EQ(line, "P3");
   std::getline(ifs, line);
-  EXPECT_EQ(line, "1 1");
+  // ahora el formato es "altura anchura"
+  EXPECT_EQ(line, std::to_string(image.height) + " " + std::to_string(image.width));
   std::getline(ifs, line);
   EXPECT_EQ(line, "255");
   std::getline(ifs, line);
@@ -83,7 +84,8 @@ TEST(test_ppm, write_and_verify_test_2) {
   // header (3 lines) + 4 pixels
   EXPECT_EQ(static_cast<int>(lines.size()), 7);
   EXPECT_EQ(lines[0], "P3");
-  EXPECT_EQ(lines[1], "2 2");
+  // ahora el formato es "altura anchura"
+  EXPECT_EQ(lines[1], std::to_string(image.height) + " " + std::to_string(image.width));
   EXPECT_EQ(lines[2], "255");
   EXPECT_EQ(lines[3], "255 0 0");
   EXPECT_EQ(lines[4], "0 255 0");

@@ -22,7 +22,7 @@ void save_ppm(std::string const & file, ImagePPM const & image) {
   }
   // Ahora escribimos en el archivo PPM
   file_out << "P3\n";
-  file_out << image.width << " " << image.height << "\n";
+  file_out << image.height << " " << image.width << "\n";
   file_out << "255\n";
   // ahora la sucesion de lineas, y 1 por cada pixel
   for (Color const pixel : image.pixels) {
