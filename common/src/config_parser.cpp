@@ -10,7 +10,7 @@
 
 namespace render {
 
-  // --- Implementaciones de funciones auxiliares estáticas ---
+  // Implementaciones de funciones auxiliares estáticas
 
   void ConfigParser::parse_aspect_ratio(std::stringstream & stream, Config & config,
                                         std::string const & line) {
@@ -166,7 +166,7 @@ namespace render {
     }
   }
 
-  // --- Implementaciones de funciones públicas ---
+  // Implementaciones de funciones públicas
 
   Config ConfigParser::parse_from_file(std::string const & filename) {
     std::ifstream file(filename);

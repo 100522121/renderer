@@ -9,11 +9,11 @@
 
 using render::vector;
 
-// =================================================================================
 // Implementaciones para la clase Matte
-// =================================================================================
 
-vector Matte::getReflectance() const { return reflectance; }
+vector Matte::getReflectance() const {
+  return reflectance;
+}
 
 void Matte::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
@@ -26,7 +26,6 @@ void Matte::setReflectance(vector refl) {
   }
 }
 
-// --- TU NUEVA IMPLEMENTACIÓN ---
 bool Matte::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
                     Ray & scattered) const {
   (void)
@@ -46,12 +45,15 @@ bool Matte::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
   return true;                // Un material mate siempre dispersa la luz
 }
 
-// =================================================================================
 // Implementaciones para la clase Metal
-// =================================================================================
 
-vector Metal::getReflectance() const { return reflectance; }
-double Metal::getDiffusion() const { return diffusion; }
+vector Metal::getReflectance() const {
+  return reflectance;
+}
+
+double Metal::getDiffusion() const {
+  return diffusion;
+}
 
 void Metal::setReflectance(vector refl) {
   if ((refl.getX() >= 0 and refl.getX() <= 1) and
@@ -64,7 +66,6 @@ void Metal::setReflectance(vector refl) {
   }
 }
 
-// --- ADAPTACIÓN DEL CÓDIGO DE JUAN A LA NUEVA INTERFAZ ---
 bool Metal::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
                     Ray & scattered) const {
   // La lógica de reflexión especular de Juan se mantiene
@@ -82,11 +83,11 @@ bool Metal::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
   return scattered.getDirection().dot(rec.normal) > 0;
 }
 
-// =================================================================================
 // Implementaciones para la clase Refractive
-// =================================================================================
 
-double Refractive::getRefraction() const { return refraction; }
+double Refractive::getRefraction() const {
+  return refraction;
+}
 
 namespace {  // Funciones auxiliares para la lógica de refracción
 
@@ -112,7 +113,6 @@ bool Refractive::scatter(Ray const & r_in, ray_hit const & rec, vector & attenua
   double const sin_theta      = std::sqrt(1.0 - cos_theta * cos_theta);
 
   // Comprueba si la refracción es posible (ley de Snell)
-  // ¡CORRECCIÓN AQUÍ! Se añade 'const'
   bool const cannot_refract = refraction_ratio * sin_theta > 1.0;
   vector direction;
 

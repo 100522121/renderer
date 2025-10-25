@@ -150,38 +150,69 @@ def run_test(test_name, executable_path, config_path, scene_path, reference_path
 
 if __name__ == "__main__":
     # Definimos las rutas a los ejecutables y archivos necesarios
-    render_aos_path = pathlib.Path("../build/render-aos")
-    render_soa_path = pathlib.Path("../build/render-soa")
+    # Rutas corregidas para tu entorno de compilación
+    render_aos_path = pathlib.Path("../out/build/clang-tidy/aos/Debug/render-aos")
+    render_soa_path = pathlib.Path("../out/build/clang-tidy/soa/Debug/render-soa")
 
     # Ahora los tests
+    # Casos de prueba corregidos para que coincidan con los archivos existentes
     tests = [
         {
-            "name": "Test_AOS_TC01",
+            "name": "Test_AOS_Scene1",
             "executable": render_aos_path,
-            "config": pathlib.Path("configs/simple_config.txt"),
-            "scene": pathlib.Path("scenes/simple_scene.txt"),
-            "reference": pathlib.Path("references/simple_scene_aos.ppm")
+            "config": pathlib.Path("configs/config1.txt"),
+            "scene": pathlib.Path("scenes/scene1.txt"),
+            "reference": pathlib.Path("references/s1.ppm")
         },
         {
-            "name": "Test_SOA_TC01",
+            "name": "Test_SOA_Scene1",
             "executable": render_soa_path,
-            "config": pathlib.Path("configs/simple_config.txt"),
-            "scene": pathlib.Path("scenes/simple_scene.txt"),
-            "reference": pathlib.Path("references/simple_scene_soa.ppm")
+            "config": pathlib.Path("configs/config1.txt"),
+            "scene": pathlib.Path("scenes/scene1.txt"),
+            "reference": pathlib.Path("references/s1.ppm")
         },
         {
-            "name": "Test_AOS_TC02",
+            "name": "Test_AOS_Scene2",
             "executable": render_aos_path,
-            "config": pathlib.Path("configs/complex_config.txt"),
-            "scene": pathlib.Path("scenes/complex_scene.txt"),
-            "reference": pathlib.Path("references/complex_scene_aos.ppm")
+            "config": pathlib.Path("configs/config2.txt"),
+            "scene": pathlib.Path("scenes/scene2.txt"),
+            "reference": pathlib.Path("references/s2.ppm")
         },
         {
-            "name": "Test_SOA_TC02",
+            "name": "Test_SOA_Scene2",
             "executable": render_soa_path,
-            "config": pathlib.Path("configs/complex_config.txt"),
-            "scene": pathlib.Path("scenes/complex_scene.txt"),
-            "reference": pathlib.Path("references/complex_scene_soa.ppm")
+            "config": pathlib.Path("configs/config2.txt"),
+            "scene": pathlib.Path("scenes/scene2.txt"),
+            "reference": pathlib.Path("references/s2.ppm")
+        },
+        # añadir los tests 3 y 4 de la misma forma
+        {
+            "name": "Test_AOS_Scene3",
+            "executable": render_aos_path,
+            "config": pathlib.Path("configs/config3.txt"),
+            "scene": pathlib.Path("scenes/scene3.txt"),
+            "reference": pathlib.Path("references/s3.ppm")
+        },
+        {
+            "name": "Test_SOA_Scene3",
+            "executable": render_soa_path,
+            "config": pathlib.Path("configs/config3.txt"),
+            "scene": pathlib.Path("scenes/scene3.txt"),
+            "reference": pathlib.Path("references/s3.ppm")
+        },
+        {
+            "name": "Test_AOS_Scene4",
+            "executable": render_aos_path,
+            "config": pathlib.Path("configs/config4.txt"),
+            "scene": pathlib.Path("scenes/scene4.txt"),
+            "reference": pathlib.Path("references/s4.ppm")
+        },
+        {
+            "name": "Test_SOA_Scene4",
+            "executable": render_soa_path,
+            "config": pathlib.Path("configs/config4.txt"),
+            "scene": pathlib.Path("scenes/scene4.txt"),
+            "reference": pathlib.Path("references/s4.ppm")
         }
     ]
 
@@ -207,6 +238,3 @@ if __name__ == "__main__":
     else:
         print("Algunos tests funcionales fallaron.")
         sys.exit(1)
-
-
-    
