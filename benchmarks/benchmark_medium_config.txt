@@ -1,0 +1,14 @@
+image_width: 800
+aspect_ratio: 1 1
+gamma: 2.5
+
+camera_position: 500 500 500
+camera_target: 0 0 0
+camera_north: 0 1 0
+field_of_view: 75
+
+samples_per_pixel: 30
+max_depth: 10
+
+background_dark_color: .25 .5 1
+background_light_color: 1 .5 .25
