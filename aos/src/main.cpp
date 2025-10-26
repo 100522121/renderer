@@ -1,124 +1,122 @@
-#include "../../common/include/vector.hpp"
+// INCLUDES DE AOS
+#include "config.hpp"
+#include "config_parser.hpp"
+#include "point_of_view.hpp"
+#include "ppm.hpp"
+#include "random.hpp"
+#include "ray.hpp"
+#include "scene.hpp"
+#include "scene_parser.hpp"
+#include "trace.hpp"
+#include "vector.hpp"
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
 #include <exception>
 #include <iostream>
+#include <string>
+#include <string_view>
+#include <vector>
 
-// render-aos: Ejcutable AOS
+namespace {
 
-#ifdef RENDER_AOS_MAIN
+  // La estructura de contexto es la misma que en SOA
+  struct RenderContext {
+    PointOfView const * pov;
+    render::Config const * config;
+    Scene const * scene;
+  };
 
- #include "config_parser.hpp"
- #include "point_of_view.hpp"
- #include "ppm.hpp"
- #include "ray.hpp"
- #include "scene_parser.hpp"
- #include "trace.hpp"
- #include <algorithm>
- #include <cmath>
-
-int main(int argc, char ** argv) {
-  if (argc != 4) {
-    std::cerr << "Uso: render-aos <config.txt> <scene.txt> <output.ppm>\n";
-    return 1;
+  // La función para calcular el color de un píxel es la misma
+  render::vector calculate_pixel_color(int i, int j, RenderContext const & ctx) {
+    render::vector pixel_color(0, 0, 0);
+    for (int s = 0; s < ctx.config->samples_per_pixel; ++s) {
+      // Usamos random_double() para el antialiasing, igual que en SOA
+      auto const u = (static_cast<double>(i) + random_double()) / (ctx.pov->width - 1);
+      auto const v = (static_cast<double>(j) + random_double()) / (ctx.pov->height - 1);
+      Ray const r(ctx.pov->position, ctx.pov->getOrigin() +
+                                         u * ctx.pov->getHorizontal() +
+                                         v * ctx.pov->getVertical() -
+                                         ctx.pov->position);
+      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth);
+    }
+    return pixel_color / ctx.config->samples_per_pixel;
   }
 
-  try {
-    std::string const config_path = argv[1];
-    std::string const scene_path  = argv[2];
-    std::string const output_path = argv[3];
-
-    // Parsear archivos de configuración y escena
-    render::Config cfg = render::ConfigParser::parse_from_file(config_path);
-    Scene scene        = SceneParser::parse_file(scene_path);
-
-    // Inicializar punto de vista
-    PointOfView::Params params{cfg};
-    PointOfView pov(params);
-
-    // Preparar estructura de imagen
+  ImagePPM create_image(RenderContext const & ctx) {
     ImagePPM image;
-    image.width = cfg.image_width;
-    image.height =
-        static_cast<int>(cfg.image_width * cfg.aspect_ratio.second / cfg.aspect_ratio.first);
+    image.width  = ctx.pov->width;
+    image.height = ctx.pov->getHeight();
     image.pixels.resize(static_cast<size_t>(image.width) * static_cast<size_t>(image.height));
 
-    // Configurar parámetros de trazado
-    TraceParams trace_params;
-    trace_params.background_light = cfg.background_light_color;
-    trace_params.background_dark  = cfg.background_dark_color;
+    for (int j = 0; j < image.height; ++j) {
+      std::cout << "\rScanlines remaining: " << (image.height - 1 - j) << ' ' << std::flush;
+      for (int i = 0; i < image.width; ++i) {
+        render::vector const avg_color = calculate_pixel_color(i, j, ctx);
 
-    int const spp       = cfg.samples_per_pixel;
-    int const max_depth = cfg.max_depth;
-    double const gamma  = cfg.gamma;
+        auto r_val = std::pow(avg_color.getX(), 1.0 / ctx.config->gamma);
+        auto g_val = std::pow(avg_color.getY(), 1.0 / ctx.config->gamma);
+        auto b_val = std::pow(avg_color.getZ(), 1.0 / ctx.config->gamma);
 
-    std::cerr << "Iniciando render AOS: " << image.width << "x" << image.height << " @ " << spp
-              << " spp, profundidad " << max_depth << "\n";
-
-    // Bucle principal de renderizado
-    for (int y = 0; y < image.height; ++y) {
-      for (int x = 0; x < image.width; ++x) {
-        render::vector color_acc(0.0, 0.0, 0.0);
-
-        for (int s = 0; s < spp; ++s) {
-          double u = (static_cast<double>(x) + 0.5) / static_cast<double>(image.width);
-          double v = (static_cast<double>(y) + 0.5) / static_cast<double>(image.height);
-
-          render::vector pixel_dir =
-              pov.getOrigin() + u * pov.getHorizontal() + v * pov.getVertical() - pov.position;
-
-          Ray ray(pov.position, pixel_dir.normalized());
-          color_acc += trace(ray, scene, max_depth, trace_params);
-        }
-
-        // Promedio y corrección gamma
-        color_acc /= static_cast<double>(spp);
-        color_acc = render::vector{std::pow(color_acc.getX(), 1.0 / gamma),
-                                   std::pow(color_acc.getY(), 1.0 / gamma),
-                                   std::pow(color_acc.getZ(), 1.0 / gamma)};
-
-        // Escalado y almacenamiento en la imagen
-        image.pixels[static_cast<size_t>(y) * static_cast<size_t>(image.width) +
-                     static_cast<size_t>(x)] =
-            Color{static_cast<int>(255.0 * std::clamp(color_acc.getX(), 0.0, 1.0)),
-                  static_cast<int>(255.0 * std::clamp(color_acc.getY(), 0.0, 1.0)),
-                  static_cast<int>(255.0 * std::clamp(color_acc.getZ(), 0.0, 1.0))};
-      }
-
-      // Progreso en consola cada 16 líneas
-      if (y % 16 == 0) {
-        double progress = 100.0 * (static_cast<double>(y) / image.height);
-        std::cerr << "Progreso: " << static_cast<int>(progress) << "% completado\n";
+        size_t const index =
+            static_cast<size_t>(j) * static_cast<size_t>(image.width) + static_cast<size_t>(i);
+        image.pixels[index] = {static_cast<int>(std::clamp(r_val * 255.999, 0.0, 255.0)),
+                               static_cast<int>(std::clamp(g_val * 255.999, 0.0, 255.0)),
+                               static_cast<int>(std::clamp(b_val * 255.999, 0.0, 255.0))};
       }
     }
-
-    // Guardar resultado
-    save_ppm(output_path, image);
-    std::cerr << "Render completado. Imagen guardada en: " << output_path << "\n";
-  } catch (std::exception const & e) {
-    std::cerr << "Error: " << e.what() << '\n';
-    return 1;
-  } catch (...) {
-    std::cerr << "Error desconocido.\n";
-    return 1;
+    std::cout << "\nDone rendering.\n";
+    return image;
   }
 
-  return 0;
-}
+  void render_scene(render::Config const & config, Scene const & scene,
+                    std::string_view output_filename) {
+    PointOfView::Params const pov_params{.cfg      = config,
+                                         .position = config.camera_position,
+                                         .target   = config.camera_target,
+                                         .north    = config.camera_north,
+                                         .fov      = config.field_of_view,
+                                         .aspect   = config.aspect_ratio,
+                                         .width    = config.image_width};
+    PointOfView const pov(pov_params);
+    RenderContext const ctx{&pov, &config, &scene};
 
-#else
+    std::cout << "Rendering a " << pov.width << "x" << pov.getHeight() << " image (AOS)...\n";
 
-// try-catch añadido para evitar excepciones del main en vector
-int main() {
+    ImagePPM const image = create_image(ctx);
+
+    std::cout << "Saving image to " << output_filename << "...\n";
+    save_ppm(std::string(output_filename), image);
+    std::cout << "Image saved successfully.\n";
+  }
+
+}  // namespace
+
+int main(int argc, char * argv[]) {
   try {
-    std::cout << "Starting AOS rendering\n";
-    render::vector const vec{1.0, 2.0, 3.0};
-    std::cout << "Vector magnitude: " << vec.magnitude() << '\n';
+    if (argc != 4) {
+      std::cerr << "Error: Invalid number of arguments.\n"
+                << "Usage: ./render-aos <config_file> <scene_file> <output_file>\n";
+      return 1;
+    }
+
+    std::vector<std::string_view> const args(argv + 1, argv + argc);
+    std::string_view const config_filename = args[0];
+    std::string_view const scene_filename  = args[1];
+    std::string_view const output_filename = args[2];
+
+    render::Config const config =
+        render::ConfigParser::parse_from_file(std::string(config_filename));
+    Scene const scene = SceneParser::parse_file(std::string(scene_filename));
+
+    render_scene(config, scene, output_filename);
+
   } catch (std::exception const & e) {
-    std::cout << "Exception caught: " << e.what() << '\n';
+    std::cerr << "Exception caught: " << e.what() << '\n';
     return 1;
   } catch (...) {
-    std::cout << "Unknown exception caught.\n";
+    std::cerr << "Unknown exception caught.\n";
     return 1;
   }
   return 0;
 }
-#endif
