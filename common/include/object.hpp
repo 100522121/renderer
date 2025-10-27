@@ -26,6 +26,7 @@ public:
 
   [[nodiscard]] vector getCenter() const;
   [[nodiscard]] double getRadius() const;
+  [[nodiscard]] std::shared_ptr<Material> getMaterial() const;
 
   // Arreglo para bug con destructor de clang
   Object(Object const &)             = default;
