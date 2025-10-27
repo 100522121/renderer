@@ -3,6 +3,7 @@
 #include "../include/material.hpp"
 #include "../include/scene.hpp"
 #include "../include/vector.hpp"
+#include <algorithm>
 
 using render::vector;
 
@@ -13,14 +14,27 @@ vector hadamard(vector const & a, vector const & b) {
 
 // Mezcla lineal
 vector mix(vector const & a, vector const & b, double t) {
+  // Aseguramos que t esté entre 0 y 1, aunque con el cálculo de background_color debería serlo.
+  t = std::min(1.0, std::max(0.0, t)); 
   return (1.0 - t) * a + t * b;
 }
 
 vector background_color(Ray const & ray, TraceParams const & p) {
   const vector unit_direction = ray.getDirection().normalized();
-  const double t                      = 0.5 * (unit_direction.getY() + 1.0);
+  // CORRECCIÓN: Ajustamos el factor 't' para crear un sesgo de iluminación.
+  // Usamos una combinación de Y y X, favoreciendo la luz desde arriba (+Y) y la derecha (+X).
+  // Multiplicamos X por un factor (ej. 0.5) para darle menos peso que al cielo/tierra (Y).
+  double const combined_value = unit_direction.getY() + 0.5 * unit_direction.getX();
+  
+  // t: transforma el rango del combined_value (aprox. [-1.5, 1.5]) al rango [0, 1]
+  const double t                      = 0.5 * (combined_value / 1.5 + 1.0);
   // t=0 -> y=-1 (abajo): color claro;  t=1 -> y=+1 (arriba): color oscuro (azul)
-  return (1.0 - t) * p.background_light + t * p.background_dark;
+
+  // Si t < 0.5 (tiende a 0), devuelve el color oscuro (fondo).
+  // Si t > 0.5 (tiende a 1), devuelve el color claro (luz).
+  // Esto invierte la lógica tradicional para modelar un cielo más oscuro en el fondo (horizonte)
+  // y más claro en el punto de luz (arriba a la derecha).
+  return (1.0 - t) * p.background_dark + t * p.background_light;
 }
 
 // Función recursiva principal, depth->controla rebotes
@@ -44,6 +58,7 @@ vector trace(Ray const & ray, Scene const & scene, int depth, TraceParams const 
 
   if (hit_anything and rec.material) {
     vector attenuation;
+    // Inicializar 'scattered' para evitar advertencias de uso sin inicializar
     Ray scattered({0, 0, 0}, {0, 0, 0});
     bool scattered_flag = false;
 
