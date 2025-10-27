@@ -59,7 +59,9 @@ namespace {
                                          u * ctx.pov->getHorizontal() +
                                          v * ctx.pov->getVertical() -
                                          ctx.pov->position);
-      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth);
+      TraceParams const trace_p{.background_light = ctx.config->background_light_color,
+                                .background_dark  = ctx.config->background_dark_color};
+      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth, trace_p);
     }
     return pixel_color / ctx.config->samples_per_pixel;
   }
