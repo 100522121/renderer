@@ -2025,8 +2025,8 @@ bool Sphere::intersect(Ray const & r, double t_min, double t_max, ray_hit & hit)
 
 --- START OF FILE ./common/src/trace.cpp ---
 #include "../include/trace.hpp"
-#include "../include/ray.hpp"
 #include "../include/material.hpp"
+#include "../include/ray.hpp"
 #include "../include/scene.hpp"
 #include "../include/vector.hpp"
 #include <algorithm>
@@ -2041,26 +2041,25 @@ vector hadamard(vector const & a, vector const & b) {
 // Mezcla lineal
 vector mix(vector const & a, vector const & b, double t) {
   // Aseguramos que t esté entre 0 y 1, aunque con el cálculo de background_color debería serlo.
-  t = std::min(1.0, std::max(0.0, t)); 
+  t = std::min(1.0, std::max(0.0, t));
   return (1.0 - t) * a + t * b;
 }
 
-vector background_color(Ray const & ray, TraceParams const & p) {
-  const vector unit_direction = ray.getDirection().normalized();
-  // CORRECCIÓN: Ajustamos el factor 't' para crear un sesgo de iluminación.
-  // Usamos una combinación de Y y X, favoreciendo la luz desde arriba (+Y) y la derecha (+X).
-  // Multiplicamos X por un factor (ej. 0.5) para darle menos peso que al cielo/tierra (Y).
-  double const combined_value = unit_direction.getY() + 0.5 * unit_direction.getX();
-  
-  // t: transforma el rango del combined_value (aprox. [-1.5, 1.5]) al rango [0, 1]
-  const double t                      = 0.5 * (combined_value / 1.5 + 1.0);
-  // t=0 -> y=-1 (abajo): color claro;  t=1 -> y=+1 (arriba): color oscuro (azul)
+render::vector background_color(Ray const & ray, TraceParams const & p) {
+  // 1. Normaliza la dirección del rayo para tener un vector unitario.
+  vector const unit_direction = ray.getDirection().normalized();
 
-  // Si t < 0.5 (tiende a 0), devuelve el color oscuro (fondo).
-  // Si t > 0.5 (tiende a 1), devuelve el color claro (luz).
-  // Esto invierte la lógica tradicional para modelar un cielo más oscuro en el fondo (horizonte)
-  // y más claro en el punto de luz (arriba a la derecha).
-  return (1.0 - t) * p.background_dark + t * p.background_light;
+  // 2. Calcula el factor de mezcla 't'.
+  //    Esto mapea la componente Y del vector (que va de -1.0 a 1.0)
+  //    a un rango de t que va de 0.0 a 1.0.
+  //    t=1.0 para el cielo (Y=1), t=0.0 para la tierra (Y=-1).
+  auto t = 0.5 * (unit_direction.getY() + 1.0);
+
+  // 3. Usa la interpolación lineal (lerp) para mezclar los colores.
+  //    Cuando t=0 (abajo), se usa el color claro.
+  //    Cuando t=1 (arriba), se usa el color oscuro.
+  //    Esta es la fórmula correcta para el gradiente.
+  return (1.0 - t) * p.background_light + t * p.background_dark;
 }
 
 // Función recursiva principal, depth->controla rebotes
@@ -2105,6 +2104,7 @@ vector trace(Ray const & ray, Scene const & scene, int depth, TraceParams const 
   // Sin colisión -> fondo degradado
   return background_color(ray, p);
 }
+
 
 
 --- START OF FILE ./common/src/vector.cpp ---
@@ -2303,7 +2303,9 @@ namespace {
                                          u * ctx.pov->getHorizontal() +
                                          v * ctx.pov->getVertical() -
                                          ctx.pov->position);
-      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth);
+      TraceParams const trace_p{.background_light = ctx.config->background_light_color,
+                                .background_dark  = ctx.config->background_dark_color};
+      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth, trace_p);
     }
     return pixel_color / ctx.config->samples_per_pixel;
   }
@@ -2463,7 +2465,9 @@ namespace {
                                          u * ctx.pov->getHorizontal() +
                                          v * ctx.pov->getVertical() -
                                          ctx.pov->position);
-      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth);
+      TraceParams const trace_p{.background_light = ctx.config->background_light_color,
+                                .background_dark  = ctx.config->background_dark_color};
+      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth, trace_p);
     }
     return pixel_color / ctx.config->samples_per_pixel;
   }

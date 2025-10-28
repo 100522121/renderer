@@ -114,7 +114,7 @@ namespace {
       if (std::abs(proj_dist) <= half_height) {  // ¿Está dentro de la altura del cilindro?
         t_body                   = t;
         vector const center_proj = ctx.cyl_center + proj_dist * ctx.axis_unit;
-        normal_body              = (p - center_proj).normalized();
+        normal_body              = (p - center_proj);
         ctx.t_max                = t;  // Actualiza t_max para futuras pruebas.
         return true;                   // Se encontró la primera intersección válida más cercana.
       }
