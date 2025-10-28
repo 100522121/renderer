@@ -114,6 +114,9 @@ namespace {
       if (std::abs(proj_dist) <= half_height) {  // ¿Está dentro de la altura del cilindro?
         t_body                   = t;
         vector const center_proj = ctx.cyl_center + proj_dist * ctx.axis_unit;
+        // ---- CORRECCIÓN IMPORTANTE: no normalizamos aquí ----
+        // Antes se hacía: normal_body = (p - center_proj).normalized();
+        // Quitar la normalización evita artefactos en el sombreado lateral.
         normal_body              = (p - center_proj);
         ctx.t_max                = t;  // Actualiza t_max para futuras pruebas.
         return true;                   // Se encontró la primera intersección válida más cercana.
@@ -173,6 +176,8 @@ namespace {
     hit.t        = result.t;
     hit.point    = r.getOrigin() + result.t * r.getDirection();
     hit.material = cyl.getMaterial();
+    // set_face_normal usará 'result.normal' tal cual; si necesitas que la normal
+    // sea unitaria en otros sitios, normalízala más abajo donde corresponda.
     hit.set_face_normal(r, result.normal);  // Asegura que la normal apunte hacia afuera.
   }
 
