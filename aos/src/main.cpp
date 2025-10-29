@@ -32,8 +32,8 @@ namespace {
     render::vector pixel_color(0, 0, 0);
     for (int s = 0; s < ctx.config->samples_per_pixel; ++s) {
       // Usamos random_double() para el antialiasing, igual que en SOA
-      auto const u = (static_cast<double>(i) + random_double()) / (ctx.pov->width - 1);
-      auto const v = (static_cast<double>(j) + random_double()) / (ctx.pov->height - 1);
+      auto const u = (static_cast<double>(i) + random_double()) / (ctx.pov->width);
+      auto const v = (static_cast<double>(j) + random_double()) / (ctx.pov->height);
       Ray const r(ctx.pov->position, ctx.pov->getOrigin() +
                                          u * ctx.pov->getHorizontal() +
                                          v * ctx.pov->getVertical() -

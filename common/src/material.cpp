@@ -16,9 +16,9 @@ vector Matte::getReflectance() const {
 }
 
 void Matte::setReflectance(vector refl) {
-  if ((refl.getX() >= 0 && refl.getX() <= 1) &&
-      (refl.getY() >= 0 && refl.getY() <= 1) &&
-      (refl.getZ() >= 0 && refl.getZ() <= 1))
+  if ((refl.getX() >= 0 and refl.getX() <= 1) and
+      (refl.getY() >= 0 and refl.getY() <= 1) and
+      (refl.getZ() >= 0 and refl.getZ() <= 1))
   {
     reflectance = refl;
   } else {
@@ -28,13 +28,14 @@ void Matte::setReflectance(vector refl) {
 
 bool Matte::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
                     Ray & scattered) const {
-  (void)r_in;
+  (void) r_in;
 
   // Difusión aleatoria básica
   auto scatter_direction = rec.normal + random_in_unit_sphere().normalized();
 
-  if (scatter_direction.squared_magnitude() < 1e-8)
+  if (scatter_direction.squared_magnitude() < 1e-8) {
     scatter_direction = rec.normal;
+  }
 
   scattered   = Ray(rec.point, scatter_direction);
   attenuation = reflectance;
@@ -52,9 +53,9 @@ double Metal::getDiffusion() const {
 }
 
 void Metal::setReflectance(vector refl) {
-  if ((refl.getX() >= 0 && refl.getX() <= 1) &&
-      (refl.getY() >= 0 && refl.getY() <= 1) &&
-      (refl.getZ() >= 0 && refl.getZ() <= 1))
+  if ((refl.getX() >= 0 and refl.getX() <= 1) and
+      (refl.getY() >= 0 and refl.getY() <= 1) and
+      (refl.getZ() >= 0 and refl.getZ() <= 1))
   {
     reflectance = refl;
   } else {
@@ -68,7 +69,7 @@ bool Metal::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
                            2.0 * r_in.getDirection().normalized().dot(rec.normal) * rec.normal;
 
   // Añadimos un poco de "brillo difuso"
-  scattered = Ray(rec.point, reflected + diffusion * random_in_unit_sphere());
+  scattered   = Ray(rec.point, reflected + diffusion * random_in_unit_sphere());
   attenuation = reflectance;
 
   // ✅ Importante: no apagamos el rayo
@@ -82,26 +83,28 @@ double Refractive::getRefraction() const {
 }
 
 namespace {
+
   double reflectance_schlick(double cosine, double ref_idx) {
     auto r0 = (1 - ref_idx) / (1 + ref_idx);
     r0 *= r0;
     return r0 + (1 - r0) * std::pow(1 - cosine, 5);
   }
-}
+
+}  // namespace
 
 bool Refractive::scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
                          Ray & scattered) const {
-  attenuation = vector(1.0, 1.0, 1.0);
+  attenuation                   = vector(1.0, 1.0, 1.0);
   double const refraction_ratio = rec.front_face ? (1.0 / refraction) : refraction;
 
   vector const unit_direction = r_in.getDirection().normalized();
-  double const cos_theta = std::min((-unit_direction).dot(rec.normal), 1.0);
-  double const sin_theta = std::sqrt(1.0 - cos_theta * cos_theta);
+  double const cos_theta      = std::min((-unit_direction).dot(rec.normal), 1.0);
+  double const sin_theta      = std::sqrt(1.0 - cos_theta * cos_theta);
 
   bool const cannot_refract = refraction_ratio * sin_theta > 1.0;
   vector direction;
 
-  if (cannot_refract || reflectance_schlick(cos_theta, refraction_ratio) > random_double()) {
+  if (cannot_refract or reflectance_schlick(cos_theta, refraction_ratio) > random_double()) {
     direction = unit_direction - 2.0 * unit_direction.dot(rec.normal) * rec.normal;
   } else {
     vector const r_out_perp = refraction_ratio * (unit_direction + cos_theta * rec.normal);

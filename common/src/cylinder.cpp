@@ -90,7 +90,6 @@ namespace {
     if (a < 1e-6) {
       return false;
     }  // Rayo paralelo al eje.
-
     double const b            = 2.0 * cross_dir_axis.dot(cross_oc_axis);
     double const c            = cross_oc_axis.squared_magnitude() - ctx.radius * ctx.radius;
     double const discriminant = b * b - 4.0 * a * c;
@@ -117,9 +116,9 @@ namespace {
         // ---- CORRECCIÓN IMPORTANTE: no normalizamos aquí ----
         // Antes se hacía: normal_body = (p - center_proj).normalized();
         // Quitar la normalización evita artefactos en el sombreado lateral.
-        normal_body              = (p - center_proj);
-        ctx.t_max                = t;  // Actualiza t_max para futuras pruebas.
-        return true;                   // Se encontró la primera intersección válida más cercana.
+        normal_body = (p - center_proj);
+        ctx.t_max   = t;  // Actualiza t_max para futuras pruebas.
+        return true;      // Se encontró la primera intersección válida más cercana.
       }
     }
     return false;

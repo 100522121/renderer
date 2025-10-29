@@ -36,8 +36,8 @@ namespace {
     Scene const * scene;
   };
 
-// Helper para crear imagen PPM desde SOA (r,g,b channels)
-static ImagePPM create_ppm_from_soa(int width, int height, SOAChannels const & channels) {
+  // Helper para crear imagen PPM desde SOA (r,g,b channels)
+  ImagePPM create_ppm_from_soa(int width, int height, SOAChannels const & channels) {
     ImagePPM image;
     image.width  = width;
     image.height = height;
@@ -51,39 +51,38 @@ static ImagePPM create_ppm_from_soa(int width, int height, SOAChannels const & c
     return image;
   }
 
-// Calcular color promedio del pixel usando ray tracing
-static render::vector calculate_pixel_color(int i, int j, RenderContext const & ctx) {
+  // Calcular color promedio del pixel usando ray tracing
+  render::vector calculate_pixel_color(int i, int j, RenderContext const & ctx) {
     render::vector pixel_color(0, 0, 0);
 
     for (int s = 0; s < ctx.config->samples_per_pixel; ++s) {
-        // Jittering para anti-aliasing
-        double u_rand = static_cast<double>(i) + random_double();
-        double v_rand = static_cast<double>(j) + random_double();
-        
-        double u = u_rand / (ctx.pov->width);
-        double v = v_rand / (ctx.pov->height);
+      // Jittering para anti-aliasing
+      double const u_rand = static_cast<double>(i) + random_double();
+      double const v_rand = static_cast<double>(j) + random_double();
 
-        render::vector const target_point = ctx.pov->getOrigin() 
-                                          + u * ctx.pov->getHorizontal() 
-                                          + v * ctx.pov->getVertical();
+      double const u = u_rand / (ctx.pov->width);
+      double const v = v_rand / (ctx.pov->height);
 
-        Ray const r(ctx.pov->position, target_point - ctx.pov->position);
+      render::vector const target_point =
+          ctx.pov->getOrigin() + u * ctx.pov->getHorizontal() + v * ctx.pov->getVertical();
 
-        TraceParams const trace_p{.background_light = ctx.config->background_light_color,
-                                  .background_dark  = ctx.config->background_dark_color};
-        pixel_color += trace(r, *ctx.scene, ctx.config->max_depth, trace_p);
+      Ray const r(ctx.pov->position, target_point - ctx.pov->position);
+
+      TraceParams const trace_p{.background_light = ctx.config->background_light_color,
+                                .background_dark  = ctx.config->background_dark_color};
+      pixel_color += trace(r, *ctx.scene, ctx.config->max_depth, trace_p);
     }
     return pixel_color / ctx.config->samples_per_pixel;
   }
 
-// Helper de truncado robusto para [0,1] -> [0,255]
-inline uint8_t trunc255(double v) {
+  // Helper de truncado robusto para [0,1] -> [0,255]
+  inline uint8_t trunc255(double v) {
     return static_cast<uint8_t>(std::clamp(v, 0.0, 1.0) * 255.0);
-}
+  }
 
-// Renderizar la escena
-void render_scene(render::Config const & config, Scene const & scene,
-                  std::string_view output_filename) {
+  // Renderizar la escena
+  void render_scene(render::Config const & config, Scene const & scene,
+                    std::string_view output_filename) {
     PointOfView::Params const pov_params{.cfg      = config,
                                          .position = config.camera_position,
                                          .target   = config.camera_target,
@@ -98,24 +97,23 @@ void render_scene(render::Config const & config, Scene const & scene,
     auto const total_pixels = static_cast<size_t>(pov.width) * static_cast<size_t>(pov.getHeight());
     std::vector<uint8_t> r_channel(total_pixels), g_channel(total_pixels), b_channel(total_pixels);
 
-for (int j = 0; j < pov.getHeight(); ++j) {
-    std::cout << "\rScanlines remaining: " << (pov.getHeight() - 1 - j) << ' ' << std::flush;
-    for (int i = 0; i < pov.width; ++i) {
+    for (int j = 0; j < pov.getHeight(); ++j) {
+      std::cout << "\rScanlines remaining: " << (pov.getHeight() - 1 - j) << ' ' << std::flush;
+      for (int i = 0; i < pov.width; ++i) {
         render::vector const avg_color = calculate_pixel_color(i, j, ctx);
-
         // Aplicar corrección Gamma
-        double r_val = std::pow(avg_color.getX(), 1.0 / config.gamma);
-        double g_val = std::pow(avg_color.getY(), 1.0 / config.gamma);
-        double b_val = std::pow(avg_color.getZ(), 1.0 / config.gamma);
+        double const r_val = std::pow(avg_color.getX(), 1.0 / config.gamma);
+        double const g_val = std::pow(avg_color.getY(), 1.0 / config.gamma);
+        double const b_val = std::pow(avg_color.getZ(), 1.0 / config.gamma);
 
         // Clamp y truncado robusto
-        size_t index = static_cast<size_t>(j) * static_cast<size_t>(pov.width) + static_cast<size_t>(i);
-
+        size_t const index =
+            static_cast<size_t>(j) * static_cast<size_t>(pov.width) + static_cast<size_t>(i);
         r_channel[index] = trunc255(r_val);
         g_channel[index] = trunc255(g_val);
         b_channel[index] = trunc255(b_val);
+      }
     }
-}
 
     std::cout << "\nDone rendering.\n";
 
