@@ -49,7 +49,7 @@ public:
         fov{param.fov},
         aspect{param.aspect},
         width{param.width},
-        height{static_cast<int>(param.width * param.aspect.second / param.aspect.first)},
+        height(static_cast<int>((static_cast<double>(param.width) * param.aspect.second / param.aspect.first))),
         seed{param.seed}
   {
     calc_projection_window();

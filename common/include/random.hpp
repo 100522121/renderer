@@ -3,11 +3,14 @@
 
 #include "vector.hpp"
 #include <random>
+#include <limits> // Necesario para std::numeric_limits y std::nextafter
 
 // necesitamos un numero entre 0 y 1 , como randint(0,1)
 inline double random_double() {
   static std::mt19937 generator;
-  static std::uniform_real_distribution<double> distribution(0.0, 1.0);
+  // CAMBIO CLAVE: La distribución ahora es [0.0, 1.0) -> std::nextafter(1.0, 0.0)
+  // devuelve el siguiente valor de punto flotante representable que es menor que 1.0.
+  static std::uniform_real_distribution<double> distribution(0.0, std::nextafter(1.0, 0.0));
   return distribution(generator);
 }
 
