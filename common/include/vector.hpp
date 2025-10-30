@@ -1,56 +1,52 @@
 #ifndef VECTOR_HPP_
 #define VECTOR_HPP_
 
-#include <cmath>
 #include <iosfwd>
 
 namespace render {
 
   class vector {
   public:
-    vector();
+    vector() noexcept;
+    vector(double cx, double cy, double cz) noexcept;
 
-    vector(double cx, double cy, double cz) : x{cx}, y{cy}, z{cz} { }
+    [[nodiscard]] double getX() const noexcept;
+    [[nodiscard]] double getY() const noexcept;
+    [[nodiscard]] double getZ() const noexcept;
 
-    // getters para acceder a las coordenadas
-    [[nodiscard]] double getX() const;
-    [[nodiscard]] double getY() const;
-    [[nodiscard]] double getZ() const;
+    [[nodiscard]] vector operator-() const noexcept;
+    [[nodiscard]] vector operator+(const vector &v) const noexcept;
+    [[nodiscard]] vector operator-(const vector &v) const noexcept;
+    [[nodiscard]] vector operator*(double s) const noexcept;
+    [[nodiscard]] vector operator/(double s) const noexcept;
 
-    // operaciones aritméticas
-    [[nodiscard]] vector operator-() const;
-    [[nodiscard]] vector operator+(vector const & v) const;
-    [[nodiscard]] vector operator-(vector const & v) const;
-    [[nodiscard]] vector operator*(double s) const;
-    [[nodiscard]] vector operator/(double s) const;
+    vector &operator+=(const vector &v) noexcept;
+    vector &operator-=(const vector &v) noexcept;
+    vector &operator*=(double s) noexcept;
+    vector &operator/=(double s) noexcept;
 
-    vector & operator+=(vector const & v);
-    vector & operator-=(vector const & v);
-    vector & operator*=(double s);
-    vector & operator/=(double s);
+    [[nodiscard]] double squared_magnitude() const noexcept;
+    [[nodiscard]] double magnitude() const noexcept;
+    [[nodiscard]] double length() const noexcept;
 
-    [[nodiscard]] double magnitude() const;
-    [[nodiscard]] double length() const;
-    [[nodiscard]] double squared_magnitude() const;
-    [[nodiscard]] double dot(vector const & v) const;
-    [[nodiscard]] vector cross(vector const & v) const;
-    [[nodiscard]] vector normalized() const;
-    vector & normalize_in_place();
+    [[nodiscard]] double dot(const vector &v) const noexcept;
+    [[nodiscard]] vector cross(const vector &v) const noexcept;
 
-    // vectores usados frecuentemente que pueden resultar útiles
-    [[nodiscard]] static vector zero();
-    [[nodiscard]] static vector unit_x();
-    [[nodiscard]] static vector unit_y();
-    [[nodiscard]] static vector unit_z();
+    [[nodiscard]] vector normalized() const noexcept;
+    vector &normalize_in_place() noexcept;
 
-    // atributos privados
+    [[nodiscard]] static vector zero() noexcept;
+    [[nodiscard]] static vector unit_x() noexcept;
+    [[nodiscard]] static vector unit_y() noexcept;
+    [[nodiscard]] static vector unit_z() noexcept;
+
+    friend std::ostream &operator<<(std::ostream &os, const vector &v);
+    friend vector operator*(double s, const vector &v) noexcept;
+
   private:
     double x, y, z;
   };
 
-  std::ostream & operator<<(std::ostream & os, vector const & v);
-  vector operator*(double s, vector const & v);
-
 }  // namespace render
 
-#endif  // VECTOR_HPP_
+#endif

@@ -4,134 +4,98 @@
 
 namespace render {
 
-  vector::vector() : x{0.0}, y{0.0}, z{0.0} { }
+  // --- Constructores ---
+  vector::vector() noexcept : x(0.0), y(0.0), z(0.0) {}
+  vector::vector(double cx, double cy, double cz) noexcept : x(cx), y(cy), z(cz) {}
 
-  // getters
-  double vector::getX() const {
-    return x;
-  }
+  // --- Getters ---
+  double vector::getX() const noexcept { return x; }
+  double vector::getY() const noexcept { return y; }
+  double vector::getZ() const noexcept { return z; }
 
-  double vector::getY() const {
-    return y;
-  }
+  // --- Operadores aritméticos ---
+  vector vector::operator-() const noexcept { return {-x, -y, -z}; }
+  vector vector::operator+(const vector &v) const noexcept { return {x + v.x, y + v.y, z + v.z}; }
+  vector vector::operator-(const vector &v) const noexcept { return {x - v.x, y - v.y, z - v.z}; }
+  vector vector::operator*(double s) const noexcept { return {x * s, y * s, z * s}; }
+  vector vector::operator/(double s) const noexcept { return {x / s, y / s, z / s}; }
 
-  double vector::getZ() const {
-    return z;
-  }
-
-  vector vector::operator-() const {
-    return vector{-x, -y, -z};
-  }
-
-  vector vector::operator+(vector const & v) const {
-    return vector{x + v.x, y + v.y, z + v.z};
-  }
-
-  vector vector::operator-(vector const & v) const {
-    return vector{x - v.x, y - v.y, z - v.z};
-  }
-
-  vector vector::operator*(double s) const {
-    return vector{x * s, y * s, z * s};
-  }
-
-  vector vector::operator/(double s) const {
-    return vector{x / s, y / s, z / s};
-  }
-
-  vector & vector::operator+=(vector const & v) {
-    x += v.x;
-    y += v.y;
-    z += v.z;
+  // --- Operadores compuestos ---
+  vector &vector::operator+=(const vector &v) noexcept {
+    x += v.x; y += v.y; z += v.z;
     return *this;
   }
 
-  vector & vector::operator-=(vector const & v) {
-    x -= v.x;
-    y -= v.y;
-    z -= v.z;
+  vector &vector::operator-=(const vector &v) noexcept {
+    x -= v.x; y -= v.y; z -= v.z;
     return *this;
   }
 
-  vector & vector::operator*=(double s) {
-    x *= s;
-    y *= s;
-    z *= s;
+  vector &vector::operator*=(double s) noexcept {
+    x *= s; y *= s; z *= s;
     return *this;
   }
 
-  vector & vector::operator/=(double s) {
-    x /= s;
-    y /= s;
-    z /= s;
+  vector &vector::operator/=(double s) noexcept {
+    x /= s; y /= s; z /= s;
     return *this;
   }
 
-  double vector::magnitude() const {
-    return std::sqrt(x * x + y * y + z * z);
-  }
-
-  double vector::length() const {
-    return magnitude();
-  }
-
-  double vector::squared_magnitude() const {
+  // --- Magnitudes ---
+  double vector::squared_magnitude() const noexcept {
     return x * x + y * y + z * z;
   }
 
-  double vector::dot(vector const & v) const {
+  double vector::magnitude() const noexcept {
+    return std::sqrt(x * x + y * y + z * z);
+  }
+
+  double vector::length() const noexcept {
+    return magnitude();
+  }
+
+  // --- Producto escalar / vectorial ---
+  double vector::dot(const vector &v) const noexcept {
     return x * v.x + y * v.y + z * v.z;
   }
 
-  vector vector::cross(vector const & v) const {
-    return vector{y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x};
+  vector vector::cross(const vector &v) const noexcept {
+    return {y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x};
   }
 
-  vector vector::normalized() const {
-    double const m = magnitude();
-    if (m == 0.0) {
-      return vector{0.0, 0.0, 0.0};
-    }
-    return (*this) / m;
+  // --- Normalización ---
+  vector vector::normalized() const noexcept {
+    const double sq = squared_magnitude();
+    if (sq == 0.0) return {0.0, 0.0, 0.0};
+    const double inv = 1.0 / std::sqrt(sq);
+    return {x * inv, y * inv, z * inv};
   }
 
-  vector & vector::normalize_in_place() {
-    double const m = magnitude();
-    if (m != 0.0) {
-      x /= m;
-      y /= m;
-      z /= m;
-    } else {
-      x = 0.0;
-      y = 0.0;
-      z = 0.0;
+  vector &vector::normalize_in_place() noexcept {
+    const double sq = squared_magnitude();
+    if (sq == 0.0) {
+      x = y = z = 0.0;
+      return *this;
     }
+    const double inv = 1.0 / std::sqrt(sq);
+    x *= inv; y *= inv; z *= inv;
     return *this;
   }
 
-  vector vector::zero() {
-    return vector{0.0, 0.0, 0.0};
-  }
+  // --- Vectores comunes ---
+  vector vector::zero() noexcept { return {0.0, 0.0, 0.0}; }
+  vector vector::unit_x() noexcept { return {1.0, 0.0, 0.0}; }
+  vector vector::unit_y() noexcept { return {0.0, 1.0, 0.0}; }
+  vector vector::unit_z() noexcept { return {0.0, 0.0, 1.0}; }
 
-  vector vector::unit_x() {
-    return vector{1.0, 0.0, 0.0};
-  }
-
-  vector vector::unit_y() {
-    return vector{0.0, 1.0, 0.0};
-  }
-
-  vector vector::unit_z() {
-    return vector{0.0, 0.0, 1.0};
-  }
-
-  std::ostream & operator<<(std::ostream & os, vector const & v) {
-    os << "(" << v.getX() << "," << v.getY() << "," << v.getZ() << ")";
+  // --- Operadores externos ---
+  std::ostream &operator<<(std::ostream &os, const vector &v) {
+    os << "(" << v.x << "," << v.y << "," << v.z << ")";
     return os;
   }
 
-  vector operator*(double s, vector const & v) {
-    return vector{v.getX() * s, v.getY() * s, v.getZ() * s};
+  vector operator*(double s, const vector &v) noexcept {
+    return {v.x * s, v.y * s, v.z * s};
   }
 
 }  // namespace render
