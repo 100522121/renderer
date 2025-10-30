@@ -9,29 +9,12 @@
 using render::vector;
 
 // --- Getters (sin cambios) ---
-vector Cylinder::getAxis() const {
-  return axis;
-}
-
-double Cylinder::getHeight() const {
-  return height;
-}
-
-vector Cylinder::getSupVector() const {
-  return sup_vector;
-}
-
-vector Cylinder::getSupPoint() const {
-  return sup_point;
-}
-
-vector Cylinder::getInfVector() const {
-  return inf_vector;
-}
-
-vector Cylinder::getInfPoint() const {
-  return inf_point;
-}
+vector Cylinder::getAxis() const { return axis; }
+double Cylinder::getHeight() const { return height; }
+vector Cylinder::getSupVector() const { return sup_vector; }
+vector Cylinder::getSupPoint() const { return sup_point; }
+vector Cylinder::getInfVector() const { return inf_vector; }
+vector Cylinder::getInfPoint() const { return inf_point; }
 
 // --- Funciones auxiliares en un espacio de nombres anónimo ---
 namespace {

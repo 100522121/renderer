@@ -6,66 +6,74 @@
 #include "vector.hpp"
 
 using render::vector;
-struct ray_hit;  // Forward declaration
+struct ray_hit;
 
 class Material {
 public:
-  // Corrección de Clang-Tidy: Aplicar la "Regla de los Cinco"
-  Material()                             = default;
-  Material(Material const &)             = default;
-  Material(Material &&)                  = default;
-  Material & operator=(Material const &) = default;
-  Material & operator=(Material &&)      = default;
-  virtual ~Material()                    = default;
+  Material() = default;
+  Material(const Material&) = default;
+  Material(Material&&) noexcept = default;
+  Material& operator=(const Material&) = default;
+  Material& operator=(Material&&) noexcept = default;
+  virtual ~Material() = default;
 
-  // Interfaz común para todos los materiales
-  [[nodiscard]] virtual bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
-                                     Ray & scattered) const = 0;
+  [[nodiscard]] virtual bool scatter(const Ray& r_in,
+                                     const ray_hit& rec,
+                                     vector& attenuation,
+                                     Ray& scattered) const noexcept = 0;
 };
 
-class Matte : public Material {
+// ---------------- Matte ----------------
+class Matte final : public Material {
 private:
   vector reflectance;
 
 public:
-  Matte(vector refl) : reflectance(refl) { }
+  explicit Matte(const vector& refl) noexcept : reflectance(refl) {}
 
-  void setReflectance(vector refl);
-  [[nodiscard]] vector getReflectance() const;
+  void setReflectance(const vector& refl) noexcept;
+  [[nodiscard]] vector getReflectance() const noexcept;
 
-  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
-                             Ray & scattered) const override;
+  [[nodiscard]] bool scatter(const Ray& r_in,
+                             const ray_hit& rec,
+                             vector& attenuation,
+                             Ray& scattered) const noexcept override;
 };
 
-class Metal : public Material {
+// ---------------- Metal ----------------
+class Metal final : public Material {
 private:
   vector reflectance;
   double diffusion;
 
 public:
-  Metal(vector refl, double diff) : reflectance(refl), diffusion(diff) { }
+  Metal(const vector& refl, double diff) noexcept
+      : reflectance(refl), diffusion(diff) {}
 
-  void setReflectance(vector refl);
-  [[nodiscard]] vector getReflectance() const;
-  [[nodiscard]] double getDiffusion() const;
+  void setReflectance(const vector& refl) noexcept;
+  [[nodiscard]] vector getReflectance() const noexcept;
+  [[nodiscard]] double getDiffusion() const noexcept;
 
-  // Adaptación a la nueva interfaz
-  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
-                             Ray & scattered) const override;
+  [[nodiscard]] bool scatter(const Ray& r_in,
+                             const ray_hit& rec,
+                             vector& attenuation,
+                             Ray& scattered) const noexcept override;
 };
 
-class Refractive : public Material {
+// ---------------- Refractive ----------------
+class Refractive final : public Material {
 private:
   double refraction;
 
 public:
-  Refractive(double refract) : refraction(refract) { }
+  explicit Refractive(double refract) noexcept : refraction(refract) {}
 
-  [[nodiscard]] double getRefraction() const;
+  [[nodiscard]] double getRefraction() const noexcept;
 
-  // Adaptación a la nueva interfaz
-  [[nodiscard]] bool scatter(Ray const & r_in, ray_hit const & rec, vector & attenuation,
-                             Ray & scattered) const override;
+  [[nodiscard]] bool scatter(const Ray& r_in,
+                             const ray_hit& rec,
+                             vector& attenuation,
+                             Ray& scattered) const noexcept override;
 };
 
-#endif
+#endif  // MATERIAL_HPP_

@@ -26,26 +26,9 @@ void PointOfView::calc_projection_window() {
   origin = position - focal - 0.5 * (horizontal + vertical) + 0.5 * (delta_x + delta_y);
 }
 
-int PointOfView::getHeight() const {
-  return height;
-}
-
-double PointOfView::getWidth_p() const {
-  return width_p;
-}
-
-double PointOfView::getHeight_p() const {
-  return height_p;
-}
-
-vector PointOfView::getHorizontal() const {
-  return horizontal;
-}
-
-vector PointOfView::getVertical() const {
-  return vertical;
-}
-
-vector PointOfView::getOrigin() const {
-  return origin;
-}
+int PointOfView::getHeight() const { return height;} 
+double PointOfView::getWidth_p() const { return width_p; }
+double PointOfView::getHeight_p() const { return height_p; }
+vector PointOfView::getHorizontal() const { return horizontal; }
+vector PointOfView::getVertical() const { return vertical; }
+vector PointOfView::getOrigin() const { return origin; }

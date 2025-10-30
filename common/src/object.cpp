@@ -6,14 +6,6 @@
 
 using render::vector;
 
-vector Object::getCenter() const {
-  return center;
-}
-
-double Object::getRadius() const {
-  return radius;
-}
-
-std::shared_ptr<Material> Object::getMaterial() const {
-  return material;
-}
+vector Object::getCenter() const { return center; }
+double Object::getRadius() const { return radius; }
+std::shared_ptr<Material> Object::getMaterial() const { return material; }

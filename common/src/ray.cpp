@@ -5,7 +5,5 @@
 using render::vector;
 
 Ray::Ray(vector const & o, vector const & dir) : origin{o}, direction{dir} { }
-
 render::vector Ray::getOrigin() const { return origin; }
-
 render::vector Ray::getDirection() const { return direction; }

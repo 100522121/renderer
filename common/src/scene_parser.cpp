@@ -63,7 +63,6 @@ Scene SceneParser::parse_stream(std::istream & stream) {
 
 Scene SceneParser::parse_file(std::string const & filename) {
   // Para el caso real en el que hagamos parse de escena desde archivo
-
   // lo abrimos en 1er lugar
   std::ifstream my_file(filename);
 
