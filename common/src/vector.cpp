@@ -66,7 +66,7 @@ namespace render {
   // --- Normalización ---
   vector vector::normalized() const noexcept {
     const double sq = squared_magnitude();
-    if (sq == 0.0) return {0.0, 0.0, 0.0};
+    if (sq == 0.0) { return {0.0, 0.0, 0.0}; }
     const double inv = 1.0 / std::sqrt(sq);
     return {x * inv, y * inv, z * inv};
   }

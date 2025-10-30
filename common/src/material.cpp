@@ -72,7 +72,7 @@ bool Refractive::scatter(const Ray& r_in, const ray_hit& rec, vector& attenuatio
   const bool cannot_refract = ref_ratio * sin_theta > 1.0;
   vector direction;
 
-  if (cannot_refract ||
+  if (cannot_refract or
       reflectance_schlick(cos_theta, ref_ratio) > random_double()) {
     direction = unit_dir - 2.0 * unit_dir.dot(rec.normal) * rec.normal;
   } else {

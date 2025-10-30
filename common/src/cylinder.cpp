@@ -2,198 +2,132 @@
 #include "../include/vector.hpp"
 #include "ray.hpp"
 #include "ray_hit.hpp"
-#include <array>
 #include <cmath>
-#include <memory>  // Se añade por si Material es un shared_ptr
+#include <limits> // Necesario para std::numeric_limits
+#include <memory>
 
 using render::vector;
 
-// --- Getters (sin cambios) ---
+// --- Getters (ahora sí, todos declarados en el .hpp) ---
 vector Cylinder::getAxis() const { return axis; }
 double Cylinder::getHeight() const { return height; }
-vector Cylinder::getSupVector() const { return sup_vector; }
 vector Cylinder::getSupPoint() const { return sup_point; }
-vector Cylinder::getInfVector() const { return inf_vector; }
 vector Cylinder::getInfPoint() const { return inf_point; }
+
+// Los métodos getSupVector() y getInfVector() se han movido a ser inline en el .hpp
+// para simplificar el .cpp y aprovechar que son cálculos triviales.
 
 // --- Funciones auxiliares en un espacio de nombres anónimo ---
 namespace {
 
-  struct CylinderRayContext {
-    vector ray_origin;    // Origen del rayo.
-    vector ray_dir;       // Dirección del rayo.
-    vector cyl_center;    // Centro del cilindro.
-    vector axis_unit;     // Eje del cilindro (normalizado).
-    double radius = 0.0;  // Radio del cilindro.
-    double t_min  = 0.0;  // t mínimo permitido.
-    double t_max  = 0.0;  // t máximo (distancia más cercana hasta ahora).
+struct CylinderRayContext {
+    vector ray_origin;
+    vector ray_dir;
+    vector cyl_center;
+    vector axis_unit;
+    double radius = 0.0;
+    double half_height = 0.0;
+    double t_min_current = 0.0;
+    double t_max_current = 0.0;
+};
+
+  struct IntersectionData {
+    double t = std::numeric_limits<double>::infinity();
+    vector normal;
+    bool has_hit = false;
   };
 
-  struct BasePlane {
-    vector point;   // Punto en el plano de la base.
-    vector normal;  // Normal del plano de la base.
-  };
-
-  struct IntersectionResult {
-    double t = 0.0;             // Parámetro t de la intersección.
-    vector normal;              // Normal en el punto de intersección.
-    bool has_hit      = false;  // Indica si se encontró una intersección.
-    bool updated_tmax = false;  // Indica si t_max en el contexto fue actualizado.
-  };
-
-  // --- Funciones auxiliares de bajo nivel (sin cambios significativos) ---
-
-  bool intersect_disk_plane(BasePlane const & base, CylinderRayContext const & ctx,
-                            double & t_hit_base, vector & normal_hit_base) {
-    double const denom = ctx.ray_dir.dot(base.normal);
+  void intersect_disk_plane(const vector& plane_point, const vector& plane_normal,
+                            CylinderRayContext& ctx, IntersectionData& current_hit) {
+    const double denom = ctx.ray_dir.dot(plane_normal);
     if (std::abs(denom) < 1e-6) {
-      return false;
-    }  // Rayo paralelo al plano.
-
-    double const t = (base.point - ctx.ray_origin).dot(base.normal) / denom;
-    if (t >= ctx.t_max or t <= ctx.t_min) {
-      return false;
-    }  // Fuera de los límites.
-
-    vector const p = ctx.ray_origin + t * ctx.ray_dir;
-    if ((p - base.point).squared_magnitude() <= ctx.radius * ctx.radius) {
-      t_hit_base      = t;
-      normal_hit_base = base.normal;
-      return true;
+      return;
     }
-    return false;
+
+    const double t = (plane_point - ctx.ray_origin).dot(plane_normal) / denom;
+
+    if (t < ctx.t_min_current or t >= ctx.t_max_current or t >= current_hit.t) {
+      return;
+    }
+
+    const vector p = ctx.ray_origin + t * ctx.ray_dir;
+    if ((p - plane_point).squared_magnitude() <= ctx.radius * ctx.radius) {
+      current_hit.t        = t;
+      current_hit.normal   = plane_normal;
+      current_hit.has_hit  = true;
+      ctx.t_max_current    = t;
+    }
   }
 
-  bool intersect_finite_cylinder_body(CylinderRayContext & ctx, double half_height, double & t_body,
-                                      vector & normal_body) {
-    vector const oc             = ctx.ray_origin - ctx.cyl_center;
-    vector const cross_dir_axis = ctx.ray_dir.cross(ctx.axis_unit);
-    vector const cross_oc_axis  = oc.cross(ctx.axis_unit);
-    double const a              = cross_dir_axis.squared_magnitude();
-    if (a < 1e-6) {
-      return false;
-    }  // Rayo paralelo al eje.
-    double const b            = 2.0 * cross_dir_axis.dot(cross_oc_axis);
-    double const c            = cross_oc_axis.squared_magnitude() - ctx.radius * ctx.radius;
-    double const discriminant = b * b - 4.0 * a * c;
+  void intersect_finite_cylinder_body(CylinderRayContext& ctx, IntersectionData& current_hit) {
+    const vector oc = ctx.ray_origin - ctx.cyl_center;
+    const double oc_dot_axis = oc.dot(ctx.axis_unit);
+    const double dir_dot_axis = ctx.ray_dir.dot(ctx.axis_unit);
+    const double a = ctx.ray_dir.squared_magnitude() - dir_dot_axis * dir_dot_axis;
+    if (a < 1e-6) { return; }
+
+    const double b = 2.0 * (ctx.ray_dir.dot(oc) - dir_dot_axis * oc_dot_axis);
+    const double c = oc.squared_magnitude() - oc_dot_axis * oc_dot_axis - ctx.radius * ctx.radius;
+    const double discriminant = b * b - 4.0 * a * c;
     if (discriminant < 0.0) {
-      return false;
-    }  // No hay raíces reales.
+      return;
+    }
+    const double sqrt_disc = std::sqrt(discriminant);
+    const double t0 = (-b - sqrt_disc) / (2.0 * a);
+    const double t1 = (-b + sqrt_disc) / (2.0 * a);
 
-    double const sqrt_disc            = std::sqrt(discriminant);
-    std::array<double, 2> const roots = {(-b - sqrt_disc) / (2.0 * a),
-                                         (-b + sqrt_disc) / (2.0 * a)};
-
-    for (double const t : roots) {
-      if (t <= ctx.t_min or t >= ctx.t_max) {
+    for (double const t : {t0, t1}) {
+      if (t <= ctx.t_min_current or t >= ctx.t_max_current or t >= current_hit.t) {
         continue;
-      }  // Buscar la raíz válida más cercana.
+      }
+      const vector p             = ctx.ray_origin + t * ctx.ray_dir;
+      const vector v_from_center = p - ctx.cyl_center;
+      const double proj_dist     = v_from_center.dot(ctx.axis_unit);
 
-      vector const p             = ctx.ray_origin + t * ctx.ray_dir;
-      vector const v_from_center = p - ctx.cyl_center;
-      double const proj_dist     = v_from_center.dot(ctx.axis_unit);
-
-      if (std::abs(proj_dist) <= half_height) {  // ¿Está dentro de la altura del cilindro?
-        t_body                   = t;
-        vector const center_proj = ctx.cyl_center + proj_dist * ctx.axis_unit;
-        // ---- CORRECCIÓN IMPORTANTE: no normalizamos aquí ----
-        // Antes se hacía: normal_body = (p - center_proj).normalized();
-        // Quitar la normalización evita artefactos en el sombreado lateral.
-        normal_body = (p - center_proj);
-        ctx.t_max   = t;  // Actualiza t_max para futuras pruebas.
-        return true;      // Se encontró la primera intersección válida más cercana.
+      if (std::abs(proj_dist) <= ctx.half_height) {
+        current_hit.t        = t;
+        const vector center_proj = ctx.cyl_center + proj_dist * ctx.axis_unit;
+        current_hit.normal   = (p - center_proj); // Se asume que set_face_normal lo normaliza.
+        current_hit.has_hit  = true;
+        ctx.t_max_current    = t;
       }
     }
-    return false;
   }
 
-  // --- Nuevas funciones auxiliares de alto nivel ---
-
-  /**
-   * @brief Comprueba la intersección con el cuerpo lateral del cilindro.
-   */
-  void check_body(CylinderRayContext & ctx, double half_height, IntersectionResult & result) {
-    double t_body      = 0.0;
-    vector normal_body = {};
-    if (intersect_finite_cylinder_body(ctx, half_height, t_body, normal_body)) {
-      result.has_hit = true;
-      result.t       = t_body;
-      result.normal  = normal_body;
-    }
-  }
-
-  /**
-   * @brief Comprueba la intersección con ambas bases (superior e inferior).
-   */
-  void check_all_bases(Cylinder const & cyl, CylinderRayContext & ctx,
-                       IntersectionResult & result) {
-    // Base Superior (Normal: +axis)
-    BasePlane const sup_base{cyl.getSupPoint(), ctx.axis_unit};
-    double t_sup      = 0.0;
-    vector normal_sup = {};
-    if (intersect_disk_plane(sup_base, ctx, t_sup, normal_sup)) {
-      result.has_hit = true;
-      result.t       = t_sup;
-      result.normal  = normal_sup;
-      ctx.t_max      = t_sup;  // Actualizar t_max para la prueba de la base inferior.
-    }
-
-    // Base Inferior (Normal: -axis)
-    BasePlane const inf_base{cyl.getInfPoint(), -ctx.axis_unit};
-    double t_inf      = 0.0;
-    vector normal_inf = {};
-    if (intersect_disk_plane(inf_base, ctx, t_inf, normal_inf)) {
-      result.has_hit = true;
-      result.t       = t_inf;
-      result.normal  = normal_inf;
-      // No es necesario actualizar ctx.t_max aquí, es la última prueba.
-    }
-  }
-
-  /**
-   * @brief Rellena la estructura ray_hit si se encontró una intersección válida.
-   */
-  void finalize_hit(ray_hit & hit, Ray const & r, IntersectionResult const & result,
+  void finalize_hit(ray_hit & hit, Ray const & r, IntersectionData const & result,
                     Cylinder const & cyl) {
     hit.t        = result.t;
     hit.point    = r.getOrigin() + result.t * r.getDirection();
     hit.material = cyl.getMaterial();
-    // set_face_normal usará 'result.normal' tal cual; si necesitas que la normal
-    // sea unitaria en otros sitios, normalízala más abajo donde corresponda.
-    hit.set_face_normal(r, result.normal);  // Asegura que la normal apunte hacia afuera.
+    hit.set_face_normal(r, result.normal);
   }
 
-}  // namespace
-
-// --- Implementación principal de Cylinder::intersect ---
+} // namespace
 
 bool Cylinder::intersect(Ray const & r, double t_min, double t_max, ray_hit & hit) const {
   CylinderRayContext ctx{
-    // --- 1. Preparar el contexto ---
-    .ray_origin = r.getOrigin(),
-    .ray_dir    = r.getDirection(),
-    .cyl_center = center,
-    .axis_unit  = axis.normalized(),
-    .radius     = radius,
-    .t_min      = t_min,
-    .t_max      = t_max,
+    .ray_origin    = r.getOrigin(),
+    .ray_dir       = r.getDirection(),
+    .cyl_center    = center,
+    .axis_unit     = axis,
+    .radius        = radius,
+    .half_height   = height * 0.5,
+    .t_min_current = t_min,
+    .t_max_current = t_max,
   };
 
-  IntersectionResult closest_hit;
-  closest_hit.t = t_max;
+  IntersectionData closest_hit_data;
+  closest_hit_data.t = t_max;
+  intersect_finite_cylinder_body(ctx, closest_hit_data);
+  // Asegúrate de que los calls a intersect_disk_plane pasen el 'ctx' y 'closest_hit_data' correctos.
+  // La base superior.
+  intersect_disk_plane(sup_point, ctx.axis_unit, ctx, closest_hit_data);
+  // La base inferior.
+  intersect_disk_plane(inf_point, -ctx.axis_unit, ctx, closest_hit_data);
 
-  // --- 2. Intersección con el CUERPO LATERAL ---
-  check_body(ctx, height * 0.5, closest_hit);
-
-  // --- 3. Intersección con las BASES ---
-  // ctx.t_max ya fue actualizado por check_body si hubo un hit.
-  check_all_bases(*this, ctx, closest_hit);
-
-  // --- 4. Resultado Final ---
-  if (closest_hit.has_hit) {
-    finalize_hit(hit, r, closest_hit, *this);
+  if (closest_hit_data.has_hit) {
+    finalize_hit(hit, r, closest_hit_data, *this);
     return true;
   }
-
   return false;
 }
