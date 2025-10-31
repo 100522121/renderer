@@ -1,52 +1,133 @@
 #ifndef VECTOR_HPP_
 #define VECTOR_HPP_
 
-#include <iosfwd>
+#include <cmath>
+#include <ostream>
 
 namespace render {
 
   class vector {
   public:
-    vector() noexcept;
-    vector(double cx, double cy, double cz) noexcept;
+    // Constructores
+    constexpr vector() noexcept : x{0.0}, y{0.0}, z{0.0} { }
 
-    [[nodiscard]] double getX() const noexcept;
-    [[nodiscard]] double getY() const noexcept;
-    [[nodiscard]] double getZ() const noexcept;
+    constexpr vector(double cx, double cy, double cz) noexcept : x{cx}, y{cy}, z{cz} { }
 
-    [[nodiscard]] vector operator-() const noexcept;
-    [[nodiscard]] vector operator+(const vector &v) const noexcept;
-    [[nodiscard]] vector operator-(const vector &v) const noexcept;
-    [[nodiscard]] vector operator*(double s) const noexcept;
-    [[nodiscard]] vector operator/(double s) const noexcept;
+    // getters para acceder a las coordenadas
+    [[nodiscard]] constexpr double getX() const noexcept { return x; }
 
-    vector &operator+=(const vector &v) noexcept;
-    vector &operator-=(const vector &v) noexcept;
-    vector &operator*=(double s) noexcept;
-    vector &operator/=(double s) noexcept;
+    [[nodiscard]] constexpr double getY() const noexcept { return y; }
 
-    [[nodiscard]] double squared_magnitude() const noexcept;
-    [[nodiscard]] double magnitude() const noexcept;
-    [[nodiscard]] double length() const noexcept;
+    [[nodiscard]] constexpr double getZ() const noexcept { return z; }
 
-    [[nodiscard]] double dot(const vector &v) const noexcept;
-    [[nodiscard]] vector cross(const vector &v) const noexcept;
+    // operaciones aritméticas (no lanzan excepciones en coma flotante)
+    [[nodiscard]] constexpr vector operator-() const noexcept { return vector{-x, -y, -z}; }
 
-    [[nodiscard]] vector normalized() const noexcept;
-    vector &normalize_in_place() noexcept;
+    [[nodiscard]] constexpr vector operator+(vector const & v) const noexcept {
+      return vector{x + v.x, y + v.y, z + v.z};
+    }
 
-    [[nodiscard]] static vector zero() noexcept;
-    [[nodiscard]] static vector unit_x() noexcept;
-    [[nodiscard]] static vector unit_y() noexcept;
-    [[nodiscard]] static vector unit_z() noexcept;
+    [[nodiscard]] constexpr vector operator-(vector const & v) const noexcept {
+      return vector{x - v.x, y - v.y, z - v.z};
+    }
 
-    friend std::ostream &operator<<(std::ostream &os, const vector &v);
-    friend vector operator*(double s, const vector &v) noexcept;
+    [[nodiscard]] constexpr vector operator*(double s) const noexcept {
+      return vector{x * s, y * s, z * s};
+    }
+
+    [[nodiscard]] constexpr vector operator/(double s) const noexcept {
+      return vector{x / s, y / s, z / s};
+    }
+
+    constexpr vector & operator+=(vector const & v) noexcept {
+      x += v.x;
+      y += v.y;
+      z += v.z;
+      return *this;
+    }
+
+    constexpr vector & operator-=(vector const & v) noexcept {
+      x -= v.x;
+      y -= v.y;
+      z -= v.z;
+      return *this;
+    }
+
+    constexpr vector & operator*=(double s) noexcept {
+      x *= s;
+      y *= s;
+      z *= s;
+      return *this;
+    }
+
+    constexpr vector & operator/=(double s) noexcept {
+      x /= s;
+      y /= s;
+      z /= s;
+      return *this;
+    }
+
+    [[nodiscard]] double magnitude() const noexcept { return std::sqrt(x * x + y * y + z * z); }
+
+    [[nodiscard]] double length() const noexcept { return magnitude(); }
+
+    [[nodiscard]] constexpr double squared_magnitude() const noexcept {
+      return x * x + y * y + z * z;
+    }
+
+    [[nodiscard]] constexpr double dot(vector const & v) const noexcept {
+      return x * v.x + y * v.y + z * v.z;
+    }
+
+    [[nodiscard]] constexpr vector cross(vector const & v) const noexcept {
+      return vector{y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x};
+    }
+
+    [[nodiscard]] vector normalized() const noexcept {
+      double const m = magnitude();
+      if (m == 0.0) {
+        return vector{0.0, 0.0, 0.0};
+      }
+      return (*this) / m;
+    }
+
+    vector & normalize_in_place() noexcept {
+      double const m = magnitude();
+      if (m != 0.0) {
+        x /= m;
+        y /= m;
+        z /= m;
+      } else {
+        x = 0.0;
+        y = 0.0;
+        z = 0.0;
+      }
+      return *this;
+    }
+
+    // vectores usados frecuentemente que pueden resultar útiles
+    [[nodiscard]] static constexpr vector zero() noexcept { return vector{0.0, 0.0, 0.0}; }
+
+    [[nodiscard]] static constexpr vector unit_x() noexcept { return vector{1.0, 0.0, 0.0}; }
+
+    [[nodiscard]] static constexpr vector unit_y() noexcept { return vector{0.0, 1.0, 0.0}; }
+
+    [[nodiscard]] static constexpr vector unit_z() noexcept { return vector{0.0, 0.0, 1.0}; }
 
   private:
     double x, y, z;
   };
 
+  // Operadores libres
+  inline std::ostream & operator<<(std::ostream & os, vector const & v) {
+    os << "(" << v.getX() << "," << v.getY() << "," << v.getZ() << ")";
+    return os;
+  }
+
+  constexpr vector operator*(double s, vector const & v) noexcept {
+    return vector{v.getX() * s, v.getY() * s, v.getZ() * s};
+  }
+
 }  // namespace render
 
-#endif
+#endif  // VECTOR_HPP_

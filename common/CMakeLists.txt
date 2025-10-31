@@ -2,7 +2,6 @@ add_library(common STATIC)
 
 target_sources(common 
     PRIVATE 
-        src/vector.cpp
         src/scene_parser.cpp
         src/scene.cpp
         src/material.cpp
