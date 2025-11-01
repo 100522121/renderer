@@ -43,9 +43,17 @@ TEST(test_cylinder, axis) {
 
   Cylinder const cyl(center, radius, mat, axis);
 
-  EXPECT_EQ(cyl.getAxis().getX(), -1.0);
-  EXPECT_EQ(cyl.getAxis().getY(), 2.0);
-  EXPECT_EQ(cyl.getAxis().getZ(), 10.0);
+  // El eje se normaliza en la implementación de Cylinder: comparamos con el eje normalizado.
+  vector const expected = axis.normalized();
+  vector const got      = cyl.getAxis();
+
+  constexpr double eps = 1e-8;
+  EXPECT_NEAR(got.getX(), expected.getX(), eps);
+  EXPECT_NEAR(got.getY(), expected.getY(), eps);
+  EXPECT_NEAR(got.getZ(), expected.getZ(), eps);
+
+  // Además comprobamos que el eje devuelto es unitario.
+  EXPECT_NEAR(got.magnitude(), 1.0, eps);
 }
 
 TEST(test_cylinder, height) {
