@@ -30,7 +30,7 @@ TEST(test_matte, invalid_reflectance) {
   //  - la implementación recorta (clamp) los valores al intervalo [0,1].
   try {
     matte.setReflectance(render::vector{-0.1, 0.5, 0.5});
-    vector got = matte.getReflectance();
+    vector const got = matte.getReflectance();
     EXPECT_GE(got.getX(), 0.0);
     EXPECT_LE(got.getX(), 1.0);
     EXPECT_DOUBLE_EQ(got.getY(), 0.5);
@@ -42,7 +42,7 @@ TEST(test_matte, invalid_reflectance) {
 
   try {
     matte.setReflectance(render::vector{0.5, 1.5, 0.5});
-    vector got = matte.getReflectance();
+    vector const got = matte.getReflectance();
     EXPECT_DOUBLE_EQ(got.getX(), 0.5);
     EXPECT_GE(got.getY(), 0.0);
     EXPECT_LE(got.getY(), 1.0);
@@ -96,7 +96,7 @@ TEST(test_metal, invalid_reflectance) {
   // Igual que en Matte: aceptamos clamp o excepción.
   try {
     metal.setReflectance(vector{-0.1, 0.5, 0.5});
-    vector got = metal.getReflectance();
+    vector const got = metal.getReflectance();
     EXPECT_GE(got.getX(), 0.0);
     EXPECT_LE(got.getX(), 1.0);
     EXPECT_DOUBLE_EQ(got.getY(), 0.5);
@@ -108,7 +108,7 @@ TEST(test_metal, invalid_reflectance) {
 
   try {
     metal.setReflectance(vector{0.5, 1.5, 0.5});
-    vector got = metal.getReflectance();
+    vector const got = metal.getReflectance();
     EXPECT_DOUBLE_EQ(got.getX(), 0.5);
     EXPECT_GE(got.getY(), 0.0);
     EXPECT_LE(got.getY(), 1.0);

@@ -1,0 +1,2 @@
+image_width = mil
+image_height = 600

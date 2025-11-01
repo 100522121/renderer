@@ -1,4 +1,3 @@
-
 """
 TESTS FUNCIONALES por equipo de Arq. Comp. Ivan, Marta, Ariana y Juan
 """
@@ -148,6 +147,32 @@ def run_test(test_name, executable_path, config_path, scene_path, reference_path
         print(test_name + " Test fallido: las imágenes no coinciden dentro de los márgenes aceptables.")
         return False
 
+def run_negative_test(test_name, executable_path, args):
+    """
+    Función para ejecutar tests funcionales negativos.
+    Un test negativo se considera "aprobado" si el programa falla como se espera.
+    test_name: nombre del test
+    executable_path: path al ejecutable a testear
+    args: lista de argumentos para pasar al ejecutable
+    """
+    
+    command = [str(executable_path)] + [str(arg) for arg in args]
+
+    try:
+        result = subprocess.run(command, capture_output=True, text=True)
+        # Para un test negativo, el éxito es que el programa devuelva un código de error (distinto de 0)
+        if result.returncode != 0:
+            print(f"{test_name} Test aprobado: El renderizador falló como se esperaba.")
+            return True
+        else:
+            # Si el programa se ejecuta sin errores, el test negativo ha fallado.
+            print(f"{test_name} Test fallido: El renderizador se ejecutó correctamente cuando debía fallar.")
+            return False
+    except Exception as e:
+        # Un error en la ejecución con subprocess indica un problema con el test en sí, no con el ejecutable
+        print(f"{test_name} Test fallido: Excepción al intentar ejecutar el renderizador: {e}")
+        return False
+
 if __name__ == "__main__":
     # Definimos las rutas a los ejecutables y archivos necesarios
     # Rutas corregidas para tu entorno de compilación
@@ -215,11 +240,69 @@ if __name__ == "__main__":
             "reference": pathlib.Path("references/s4.ppm")
         }
     ]
+    
+    # Definimos los tests negativos. Se asume que crearás estos archivos.
+    negative_tests = [
+        # Tests negativos para AOS
+        {
+            "name": "Test_Neg_AOS_Args_Insuficientes",
+            "executable": render_aos_path,
+            "args": ["configs/config1.txt"] # Solo 1 argumento en lugar de 3
+        },
+        {
+            "name": "Test_Neg_AOS_Config_Inexistente",
+            "executable": render_aos_path,
+            "args": ["configs/no_existe.txt", "scenes/scene1.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_AOS_Scene_Inexistente",
+            "executable": render_aos_path,
+            "args": ["configs/config1.txt", "scenes/no_existe.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_AOS_Config_Malformed",
+            "executable": render_aos_path,
+            "args": ["configs/config_malformed.txt", "scenes/scene1.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_AOS_Scene_Malformed",
+            "executable": render_aos_path,
+            "args": ["configs/config1.txt", "scenes/scene_malformed.txt", "output.ppm"]
+        },
 
+        # ###############################################################
+        # # LÍNEAS AÑADIDAS PARA TESTS NEGATIVOS DE SOA
+        # ###############################################################
+        {
+            "name": "Test_Neg_SOA_Args_Insuficientes",
+            "executable": render_soa_path,
+            "args": ["configs/config1.txt", "scenes/scene1.txt"] # Solo 2 argumentos
+        },
+        {
+            "name": "Test_Neg_SOA_Config_Inexistente",
+            "executable": render_soa_path,
+            "args": ["configs/no_existe.txt", "scenes/scene1.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_SOA_Scene_Inexistente",
+            "executable": render_soa_path,
+            "args": ["configs/config1.txt", "scenes/no_existe.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_SOA_Config_Malformed",
+            "executable": render_soa_path,
+            "args": ["configs/config_malformed.txt", "scenes/scene1.txt", "output.ppm"]
+        },
+        {
+            "name": "Test_Neg_SOA_Scene_Malformed",
+            "executable": render_soa_path,
+            "args": ["configs/config1.txt", "scenes/scene_malformed.txt", "output.ppm"]
+        }
+    ]
 
     # vamos a ver si todos pasan
     all_passed = True
-
+    print("\n--- EJECUTANDO TESTS FUNCIONALES POSITIVOS ---")
     for test in tests:
         passed = run_test(
             test["name"],
@@ -232,9 +315,25 @@ if __name__ == "__main__":
             # se dio False como return al llamar a run_test
             all_passed = False
 
-    if all_passed:
-        print("Todos los tests funcionales pasaron.")
+    all_negative_passed = True
+    print("\n--- EJECUTANDO TESTS FUNCIONALES NEGATIVOS ---")
+    for test in negative_tests:
+        passed = run_negative_test(
+            test["name"],
+            test["executable"],
+            test["args"]
+        )
+        if not passed:
+            all_negative_passed = False
+
+    print("\n--- RESUMEN DE LOS TESTS ---")
+    if all_passed and all_negative_passed:
+        print("Todos los tests funcionales (positivos y negativos) pasaron.")
         sys.exit(0)
     else:
         print("Algunos tests funcionales fallaron.")
+        if not all_passed:
+            print("  -> Fallaron tests positivos.")
+        if not all_negative_passed:
+            print("  -> Fallaron tests negativos.")
         sys.exit(1)
