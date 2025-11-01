@@ -7,6 +7,13 @@
 
 // Tests del scene parser
 
+// TC00: Fichero inexistente -> debe lanzar OpenExcep
+TEST(SceneParserTest, TC00_ThrowsOnMissingSceneFile) {
+  // nombre improbable para evitar colisiones con archivos reales en el repo
+  std::string const filename = "__no_such_scene_file_e3f4a1c2__.txt";
+  ASSERT_THROW(SceneParser::parse_file(filename), OpenExcep);
+}
+
 // TC01: Parametros validos y todo ordenado
 TEST(SceneParserTest, TC01_HandlesValidSceneInOrder) {
   std::string const scene_content = "matte: mat1 0.1 0.2 0.3\n"

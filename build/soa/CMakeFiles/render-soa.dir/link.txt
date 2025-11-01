@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG -Wl,--dependency-file=CMakeFiles/render-soa.dir/link.d "CMakeFiles/render-soa.dir/src/main.cpp.o" -o render-soa  ../common/libcommon.a

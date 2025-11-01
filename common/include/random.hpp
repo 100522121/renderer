@@ -3,7 +3,6 @@
 
 #include "vector.hpp"
 #include <random>
-#include <limits> // Necesario para std::numeric_limits y std::nextafter
 
 // necesitamos un numero entre 0 y 1 , como randint(0,1)
 inline double random_double() {
