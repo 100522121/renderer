@@ -1,18 +1,18 @@
-#ifndef PIXEL_COLOR_HPP
-#define PIXEL_COLOR_HPP
+// Archivo: /workspace/soa/src/pixel_color.cpp
 
-#include "pixel_color.hpp"
-#include "config.hpp"  // Para render::Config
+#include "pixel_color.hpp"  // Incluye su propia cabecera para asegurar que la declaración y la definición coinciden.
+
+// Ahora, incluye todo lo demás que la IMPLEMENTACIÓN necesita:
+#include "config.hpp"
 #include "point_of_view.hpp"
 #include "random.hpp"
-#include "ray.hpp"  // Para Ray
+#include "ray.hpp"
 #include "structs.hpp"
 #include "trace.hpp"
 #include "vector.hpp"
 
 namespace rendering {
 
-  // Calcular color promedio del pixel usando ray tracing
   render::vector calculate_pixel_color(int i, int j, RenderContext const & ctx) {
     render::vector pixel_color(0, 0, 0);
 
@@ -37,4 +37,3 @@ namespace rendering {
   }
 
 }  // namespace rendering
-#endif  // PIXEL_COLOR_HPP

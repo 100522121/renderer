@@ -7,6 +7,7 @@
 #include <cmath>
 #include <exception>  // Para std::exception
 #include <iostream>
+#include <string>
 #include <string_view>
 #include <vector>
 
