@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-UTEST SCRIPT - Tests unitarios de AOS / SOA (GoogleTest)
+UTEST SCRIPT - Tests unitarios de todos los módulos (common, AOS y SOA)
 """
 
 import subprocess
@@ -17,15 +17,12 @@ LOG_DIR = OUT_DIR / "unit_results"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / "utest_log.txt"
 
-
 # === FUNCIONES AUXILIARES ===
-
 def log(msg, file=None):
     """Imprime y opcionalmente escribe en un archivo"""
     print(msg)
     if file:
         file.write(msg + "\n")
-
 
 def run_cmd(cmd, desc, file=None):
     """Ejecuta un comando y devuelve True/False según el resultado"""
@@ -37,7 +34,6 @@ def run_cmd(cmd, desc, file=None):
     if result.stderr:
         log(result.stderr, file)
     return result.returncode == 0
-
 
 def build_targets(targets, file):
     """Compila los targets especificados"""
@@ -52,7 +48,6 @@ def build_targets(targets, file):
             return False
     return True
 
-
 def run_gtest_binary(name, file):
     """Ejecuta el binario de test unitario correspondiente"""
     binary_path = BUILD_DIR / name / "Debug" / name
@@ -61,55 +56,46 @@ def run_gtest_binary(name, file):
         return False
     return run_cmd([str(binary_path), "--gtest_color=yes"], f"Ejecutando tests de {name}", file)
 
-
 # === MAIN ===
 def main():
-    parser = argparse.ArgumentParser(description="Ejecuta los tests unitarios AOS / SOA")
-    parser.add_argument("--aos", action="store_true", help="Ejecutar solo tests de AOS (utaos)")
-    parser.add_argument("--soa", action="store_true", help="Ejecutar solo tests de SOA (utsoa)")
+    parser = argparse.ArgumentParser(description="Ejecuta todos los tests unitarios (common, AOS y SOA)")
     parser.add_argument("--no-build", action="store_true", help="No recompilar, solo ejecutar tests")
     args = parser.parse_args()
 
-    # Determinar targets
-    if args.aos:
-        targets = ["utaos"]
-    elif args.soa:
-        targets = ["utsoa"]
-    else:
-        targets = ["utaos", "utsoa"]
+    # === TARGETS ===
+    targets = ["utcommon", "utaos", "utsoa"]
 
     start_time = datetime.now()
     with open(LOG_FILE, "w") as f:
-        f.write(f"=== LOG DE TESTS ({start_time}) ===\n")
+        f.write(f"=== LOG DE TESTS UNITARIOS ({start_time}) ===\n")
 
         log("Iniciando ejecución de tests unitarios...\n", f)
 
-        # Compilación (opcional)
+        # === COMPILACIÓN (opcional) ===
         if not args.no_build:
             if not build_targets(targets, f):
                 log("Error durante la compilación. Abortando.", f)
                 sys.exit(1)
 
-        # Ejecución de tests
+        # === EJECUCIÓN DE TESTS ===
         all_passed = True
         for target in targets:
             ok = run_gtest_binary(target, f)
             if not ok:
                 all_passed = False
 
-        # Log de duración
+        # === DURACIÓN TOTAL ===
         duration = (datetime.now() - start_time).total_seconds()
         log(f"\nDuración total: {duration:.2f} s", f)
         log(f"Log completo guardado en: {LOG_FILE}", f)
 
-    # Resultado final
+    # === RESULTADO FINAL ===
     if all_passed:
         print("\nTodos los tests unitarios pasaron correctamente.")
         sys.exit(0)
     else:
         print("\nAlgunos tests unitarios fallaron.")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()
