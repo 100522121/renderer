@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CONFIG_PARSER_HPP_
+#define CONFIG_PARSER_HPP_
 
 #include "config.hpp"
 #include <iosfwd>
@@ -32,9 +33,10 @@ namespace render {
     static void parse_camera_target(std::stringstream & stream, Config & config);
     static void parse_camera_north(std::stringstream & stream, Config & config);
     static void parse_config_line(std::string const & key, std::stringstream & line_stream,
-                                   Config & config, std::string const & line);
+                                  Config & config, std::string const & line);
     static void validate_no_extra_data(std::stringstream & line_stream, std::string const & key,
-                                        std::string const & line);
+                                       std::string const & line);
   };
 
 }  // namespace render
+#endif

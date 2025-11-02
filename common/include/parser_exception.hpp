@@ -1,7 +1,8 @@
+#ifndef PARSER_EXCEPTION_HPP_
+#define PARSER_EXCEPTION_HPP_
+
 #include <stdexcept>
 #include <string>
-
-#pragma once  // Evita bug de inclusion + 1 vez!
 
 class ParserExcep : public std::runtime_error {
   // Error genérico del parser
@@ -62,3 +63,5 @@ public:
       : ParserExcep("Error: Material not found: [" +  // VSCode me está separando las lineas
                     name + "]\nLine: " + "\"" + line + "\"") { }
 };
+
+#endif

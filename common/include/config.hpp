@@ -1,4 +1,5 @@
-#pragma once
+#ifndef CONFIG_HPP_
+#define CONFIG_HPP_
 
 #include "vector.hpp"
 #include <cstdint>
@@ -38,3 +39,4 @@ namespace render {
   };
 
 }  // namespace render
+#endif
