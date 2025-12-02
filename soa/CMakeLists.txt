@@ -8,5 +8,5 @@ target_sources(render-soa
 )
 target_include_directories(render-soa PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-target_link_libraries(render-soa PRIVATE Microsoft.GSL::GSL common)
+target_link_libraries(render-soa PRIVATE Microsoft.GSL::GSL common TBB::tbb)
 

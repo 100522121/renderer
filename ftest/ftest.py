@@ -187,28 +187,28 @@ if __name__ == "__main__":
             "executable": render_aos_path,
             "config": pathlib.Path("configs/config1.txt"),
             "scene": pathlib.Path("scenes/scene1.txt"),
-            "reference": pathlib.Path("references/s1.ppm")
+            "reference": pathlib.Path("references/s1-par.ppm")
         },
         {
             "name": "Test_SOA_Scene1",
             "executable": render_soa_path,
             "config": pathlib.Path("configs/config1.txt"),
             "scene": pathlib.Path("scenes/scene1.txt"),
-            "reference": pathlib.Path("references/s1.ppm")
+            "reference": pathlib.Path("references/s1-par.ppm")
         },
         {
             "name": "Test_AOS_Scene2",
             "executable": render_aos_path,
             "config": pathlib.Path("configs/config2.txt"),
             "scene": pathlib.Path("scenes/scene2.txt"),
-            "reference": pathlib.Path("references/s2.ppm")
+            "reference": pathlib.Path("references/s2-par.ppm")
         },
         {
             "name": "Test_SOA_Scene2",
             "executable": render_soa_path,
             "config": pathlib.Path("configs/config2.txt"),
             "scene": pathlib.Path("scenes/scene2.txt"),
-            "reference": pathlib.Path("references/s2.ppm")
+            "reference": pathlib.Path("references/s2-par.ppm")
         },
         # añadir los tests 3 y 4 de la misma forma
         {
@@ -216,28 +216,41 @@ if __name__ == "__main__":
             "executable": render_aos_path,
             "config": pathlib.Path("configs/config3.txt"),
             "scene": pathlib.Path("scenes/scene3.txt"),
-            "reference": pathlib.Path("references/s3.ppm")
+            "reference": pathlib.Path("references/s3-par.ppm")
         },
         {
             "name": "Test_SOA_Scene3",
             "executable": render_soa_path,
             "config": pathlib.Path("configs/config3.txt"),
             "scene": pathlib.Path("scenes/scene3.txt"),
-            "reference": pathlib.Path("references/s3.ppm")
+            "reference": pathlib.Path("references/s3-par.ppm")
         },
         {
             "name": "Test_AOS_Scene4",
             "executable": render_aos_path,
             "config": pathlib.Path("configs/config4.txt"),
             "scene": pathlib.Path("scenes/scene4.txt"),
-            "reference": pathlib.Path("references/s4.ppm")
+            "reference": pathlib.Path("references/s4-par.ppm")
         },
         {
             "name": "Test_SOA_Scene4",
             "executable": render_soa_path,
             "config": pathlib.Path("configs/config4.txt"),
             "scene": pathlib.Path("scenes/scene4.txt"),
-            "reference": pathlib.Path("references/s4.ppm")
+            "reference": pathlib.Path("references/s4-par.ppm")
+        }, {
+            "name": "Test_AOS_Scene5",
+            "executable": render_aos_path,
+            "config": pathlib.Path("configs/config5.txt"),
+            "scene": pathlib.Path("scenes/scene5.txt"),
+            "reference": pathlib.Path("references/s5-par.ppm")
+        },
+        {
+            "name": "Test_SOA_Scene5",
+            "executable": render_soa_path,
+            "config": pathlib.Path("configs/config5.txt"),
+            "scene": pathlib.Path("scenes/scene5.txt"),
+            "reference": pathlib.Path("references/s5-par.ppm")
         }
     ]
     

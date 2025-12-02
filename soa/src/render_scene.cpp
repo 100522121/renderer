@@ -1,18 +1,19 @@
 #include "render_scene.hpp"
-#include "config.hpp"  // Para render::Config
+#include "config.hpp"
 #include "create_ppm.hpp"
 #include "pixel_color.hpp"
 #include "point_of_view.hpp"
 #include "ppm.hpp"
-#include "scene.hpp"  // Para Scene
+#include "scene.hpp"
 #include "structs.hpp"
 #include "vector.hpp"
 #include <cmath>
-#include <cstddef>  // Para size_t
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <tbb/tbb.h>
 #include <vector>
 
 namespace rendering {
@@ -29,28 +30,28 @@ namespace rendering {
                                          .width    = config.image_width};
     PointOfView const pov(pov_params);
     RenderContext const ctx{&pov, &config, &scene};
-
-    std::cout << "Rendering a " << pov.width << "x" << pov.getHeight() << " image...\n";
+    std::cout << "Rendering a " << pov.width << "x" << pov.getHeight()
+              << " image (SOA Parallel)...\n";
     auto const total_pixels = static_cast<size_t>(pov.width) * static_cast<size_t>(pov.getHeight());
     std::vector<uint8_t> r_channel(total_pixels), g_channel(total_pixels), b_channel(total_pixels);
-
-    for (int j = 0; j < pov.getHeight(); ++j) {
-      std::cout << "\rScanlines remaining: " << (pov.getHeight() - 1 - j) << ' ' << std::flush;
-      for (int i = 0; i < pov.width; ++i) {
-        render::vector const avg_color = calculate_pixel_color(i, j, ctx);
-        // Aplicar corrección Gamma
-        double const r_val = std::pow(avg_color.getX(), 1.0 / config.gamma);
-        double const g_val = std::pow(avg_color.getY(), 1.0 / config.gamma);
-        double const b_val = std::pow(avg_color.getZ(), 1.0 / config.gamma);
-
-        // Clamp y truncado robusto
-        size_t const index =
-            static_cast<size_t>(j) * static_cast<size_t>(pov.width) + static_cast<size_t>(i);
-        r_channel[index] = trunc255(r_val);
-        g_channel[index] = trunc255(g_val);
-        b_channel[index] = trunc255(b_val);
-      }
-    }
+    tbb::parallel_for(  // NOLINT(misc-include-cleaner)
+        tbb::blocked_range<int>(0, pov.getHeight()), [&](tbb::blocked_range<int> const & range) {
+          for (int j = range.begin(); j != range.end(); ++j) {
+            for (int i = 0; i < pov.width; ++i) {
+              render::vector const avg_color = calculate_pixel_color(i, j, ctx);
+              double const r_val             = std::pow(avg_color.getX(), 1.0 / config.gamma);
+              double const g_val             = std::pow(avg_color.getY(), 1.0 / config.gamma);
+              double const b_val             = std::pow(avg_color.getZ(), 1.0 / config.gamma);
+              // truncado robusto
+              size_t const index =
+                  static_cast<size_t>(j) * static_cast<size_t>(pov.width) + static_cast<size_t>(i);
+              // Escritura concurrente segura ya que 'index' es disjunto para cada iteración
+              r_channel[index] = trunc255(r_val);
+              g_channel[index] = trunc255(g_val);
+              b_channel[index] = trunc255(b_val);
+            }
+          }
+        });
 
     std::cout << "\nDone rendering.\n";
     std::cout << "Saving image to " << output_filename << "...\n";

@@ -4,16 +4,18 @@
 #include "vector.hpp"
 #include <random>
 
-// necesitamos un numero entre 0 y 1 , como randint(0,1)
+// Cda hilo quiere 1 generador, usamos thread_local
 inline double random_double() {
-  static std::mt19937 generator;
-  // CAMBIO CLAVE: La distribución ahora es [0.0, 1.0) -> std::nextafter(1.0, 0.0)
-  // devuelve el siguiente valor de punto flotante representable que es menor que 1.0.
-  static std::uniform_real_distribution<double> distribution(0.0, std::nextafter(1.0, 0.0));
+  // Inicialización del generador local al hilo.
+  // Usar random_device para la semilla inicial de cada hilo para evitar que todos los hilos generen
+  // la misma secuencia.
+  thread_local std::mt19937 generator{std::random_device{}()};
+  // std::nextafter(1.0, 0.0) devuelve el mayor flotante menor que 1.0 (intervalo [0, 1)).
+  std::uniform_real_distribution<double> distribution(0.0, std::nextafter(1.0, 0.0));
+
   return distribution(generator);
 }
 
-// Ahora uno para la difusion unitaria
 inline render::vector random_in_unit_sphere() {
   while (true) {
     auto p =
