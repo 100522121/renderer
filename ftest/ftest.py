@@ -89,13 +89,20 @@ def compare_ppm(ppm1, ppm2):
         if diff > max_diff:
             # encontramos una diferencia mayor
             max_diff = diff
+            if max_diff > 150:
+                print("El pixel " + str(i) + " supera max_dif = 150")
         sum_squared_error += diff * diff # actualizamos la suma de cuadrados
+        
     
     mse = math.sqrt(sum_squared_error / len(ppm1[2])) #error cuadratico medio
+
 
     if max_diff < 150 and mse < 10:
         # datos dados en correos
         return True
+
+    if mse > 10:
+            print("El MSE = " + mse + " supera msemax = 10")
     return False
 
 def run_test(test_name, executable_path, config_path, scene_path, reference_path):
