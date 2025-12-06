@@ -1,0 +1,238 @@
+==================================================
+ARCHIVO: ./run_s1_soa.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s1-soa
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 1 (SOA) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
+    $SLURM_SUBMIT_DIR/s1_soa.ppm
+==================================================
+ARCHIVO: ./run_s2_soa.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s2-soa
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 2 (SOA) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
+    $SLURM_SUBMIT_DIR/s2_soa.ppm
+
+==================================================
+ARCHIVO: ./run_s4_soa_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s4-soa-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 1 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
+    $SLURM_SUBMIT_DIR/s4_soa.ppm
+==================================================
+ARCHIVO: ./run_s3_soa_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s3-soa-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
+    $SLURM_SUBMIT_DIR/s3_soa.ppm
+==================================================
+ARCHIVO: ./run_s2_aos_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s2-aos-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
+    $SLURM_SUBMIT_DIR/s2_aos.ppm
+==================================================
+ARCHIVO: ./run_s2_soa_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s2-soa-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
+    $SLURM_SUBMIT_DIR/s2_soa.ppm
+==================================================
+ARCHIVO: ./run_s4_aos.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s4-aos
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 4 (AOS) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
+    $SLURM_SUBMIT_DIR/s4_aos.ppm
+==================================================
+ARCHIVO: ./run_s3_aos_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s3-aos-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
+    $SLURM_SUBMIT_DIR/s3_aos.ppm
+==================================================
+ARCHIVO: ./run_s1_aos_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s1-aos-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
+    $SLURM_SUBMIT_DIR/s1_aos.ppm
+==================================================
+ARCHIVO: ./run_s3_aos.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s3-aos
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 3 (AOS) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
+    $SLURM_SUBMIT_DIR/s3_aos.ppm
+==================================================
+ARCHIVO: ./run_s4_aos_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s4-aos-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 1 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
+    $SLURM_SUBMIT_DIR/s4_aos.ppm
+==================================================
+ARCHIVO: ./run_s3_soa.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s3-soa
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 3 (SOA) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
+    $SLURM_SUBMIT_DIR/s3_soa.ppm
+==================================================
+ARCHIVO: ./run_s1_aos.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s1-aos
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 1 (AOS) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
+    $SLURM_SUBMIT_DIR/s1_aos.ppm
+
+==================================================
+ARCHIVO: ./build.sh
+==================================================
+#!/bin/bash
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+cmake --preset default
+cmake --build --preset gcc-release --config Release --target all --parallel
+cmake --preset clang-tidy
+cmake --build --preset clang-tidy-debug --config Debug --target all --parallel
+==================================================
+ARCHIVO: ./run_s4_soa.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s4-soa
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 4 (SOA) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
+    $SLURM_SUBMIT_DIR/s4_soa.ppm
+
+==================================================
+ARCHIVO: ./run_s1_soa_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s1-soa-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
+    $SLURM_SUBMIT_DIR/s1_soa.ppm
+==================================================
+ARCHIVO: ./run_s2_aos.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s2-aos
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 2 (AOS) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
+    $SLURM_SUBMIT_DIR/s2_aos.ppm
+

@@ -1,0 +1,40 @@
+--- RUNNING SCENARIO 4 (SOA) | TIME ---
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm...
+Image saved successfully.
+
+ Performance counter stats for '/home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/out/build/default/soa/Release/render-soa /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/ftest/configs/config4.txt /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/ftest/scenes/scene4.txt /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s4_soa.ppm' (5 runs):
+
+        111.046,93 msec task-clock                       #    3,726 CPUs utilized            ( +-  0,17% )
+             1.789      context-switches                 #   16,195 /sec                     ( +-  6,22% )
+                 2      cpu-migrations                   #    0,018 /sec                     ( +- 40,62% )
+             1.869      page-faults                      #   16,919 /sec                     ( +-  6,66% )
+   354.566.990.671      cycles                           #    3,210 GHz                      ( +-  0,17% )
+   565.917.477.138      instructions                     #    1,60  insn per cycle           ( +-  0,01% )
+    60.524.394.537      branches                         #  547,897 M/sec                    ( +-  0,01% )
+       591.840.533      branch-misses                    #    0,98% of all branches          ( +-  0,02% )
+
+           29,8015 +- 0,0494 seconds time elapsed  ( +-  0,17% )
+
