@@ -34,7 +34,7 @@ namespace rendering {
               << " image (SOA Parallel)...\n";
     auto const total_pixels = static_cast<size_t>(pov.width) * static_cast<size_t>(pov.getHeight());
     std::vector<uint8_t> r_channel(total_pixels), g_channel(total_pixels), b_channel(total_pixels);
-    tbb::parallel_for(  // NOLINT(misc-include-cleaner)
+    tbb::parallel_for(
         tbb::blocked_range<int>(0, pov.getHeight()), [&](tbb::blocked_range<int> const & range) {
           for (int j = range.begin(); j != range.end(); ++j) {
             for (int i = 0; i < pov.width; ++i) {

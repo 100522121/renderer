@@ -22,7 +22,7 @@ namespace rendering {
     std::cout << "Starting parallel rendering (AOS)...\n";
 
     // Paralelizamos el bucle exterior (las filas).
-    tbb::parallel_for(  // NOLINT(misc-include-cleaner)
+    tbb::parallel_for(
         tbb::blocked_range<int>(0, image.height), [&](tbb::blocked_range<int> const & r) {
           // Iteramos sobre el sub-rango asignado a este hilo
           for (int j = r.begin(); j != r.end(); ++j) {
