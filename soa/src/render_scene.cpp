@@ -35,9 +35,11 @@ namespace rendering {
     auto const total_pixels = static_cast<size_t>(pov.width) * static_cast<size_t>(pov.getHeight());
     std::vector<uint8_t> r_channel(total_pixels), g_channel(total_pixels), b_channel(total_pixels);
     tbb::parallel_for(
-        tbb::blocked_range<int>(0, pov.getHeight()), [&](tbb::blocked_range<int> const & range) {
-          for (int j = range.begin(); j != range.end(); ++j) {
-            for (int i = 0; i < pov.width; ++i) {
+        tbb::blocked_range2d<int>(0, pov.getHeight(), 0, pov.width),
+        [&](tbb::blocked_range2d<int> const & range) {
+          // Iteramos sobre el rango de filas y el rango de columnas
+          for (int j = range.rows().begin(); j != range.rows().end(); ++j) {
+            for (int i = range.cols().begin(); i != range.cols().end(); ++i) {
               render::vector const avg_color = calculate_pixel_color(i, j, ctx);
               double const r_val             = std::pow(avg_color.getX(), 1.0 / config.gamma);
               double const g_val             = std::pow(avg_color.getY(), 1.0 / config.gamma);

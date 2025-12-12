@@ -19,14 +19,15 @@ namespace rendering {
     image.height = ctx.pov->getHeight();
     image.pixels.resize(static_cast<size_t>(image.width) * static_cast<size_t>(image.height));
 
-    std::cout << "Starting parallel rendering (AOS)...\n";
+    std::cout << "Starting parallel rendering (AOS 2D)...\n";
 
-    // Paralelizamos el bucle exterior (las filas).
+    // Paralelizamos el bucle, donde height = filas y width = columnas
     tbb::parallel_for(
-        tbb::blocked_range<int>(0, image.height), [&](tbb::blocked_range<int> const & r) {
-          // Iteramos sobre el sub-rango asignado a este hilo
-          for (int j = r.begin(); j != r.end(); ++j) {
-            for (int i = 0; i < image.width; ++i) {
+        tbb::blocked_range2d<int>(0, image.height, 0, image.width),
+        [&](tbb::blocked_range2d<int> const & r) {
+          // Iteramos sobre el rango de filas y el rango de columnas
+          for (int j = r.rows().begin(); j != r.rows().end(); ++j) {
+            for (int i = r.cols().begin(); i != r.cols().end(); ++i) {
               render::vector const avg_color = calculate_pixel_color(i, j, ctx);
 
               auto r_val = std::pow(avg_color.getX(), 1.0 / ctx.config->gamma);
