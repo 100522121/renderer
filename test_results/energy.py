@@ -1,5 +1,5 @@
 """ Parser para generar un fichero .csv con los datos de los .logs sobre la energía 
-Su uso es: python energy.py nombreDeCarpetaConLosLogs """
+Su uso es: python3 energy.py nombreDeCarpetaConLosLogs """
 import os, sys
 import re, csv
 
