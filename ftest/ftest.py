@@ -67,12 +67,13 @@ def compare_ppm(ppm1, ppm2):
     """
     Funcion para poder compararlos dentro de los márgenes viables.
     ppm1, ppm2: tuplas (width, height, pixels) , ya parseadas
+    Retorna: (bool, float) -> (aprobado/fallido, mse)
     """
     
     # Primero, se debe dar que las dimensiones sean las mismas
 
     if ppm1[0] != ppm2[0] or ppm1[1] != ppm2[1]:
-        return False
+        return False, -1.0
     
     # Ahora, vamos a comparar todos los pixeles, veamos cual es la diferencia máx entre imágenes y la suma de errores cuadrados
     # esto lo queremos para calcular el error cuadrático medio
@@ -99,11 +100,11 @@ def compare_ppm(ppm1, ppm2):
 
     if max_diff < 150 and mse < 10:
         # datos dados en correos
-        return True
+        return True, mse
 
     if mse > 10:
-            print("El MSE = " + mse + " supera msemax = 10")
-    return False
+            print("El MSE = " + str(mse) + " supera msemax = 10")
+    return False, mse
 
 def run_test(test_name, executable_path, config_path, scene_path, reference_path):
     """
@@ -146,9 +147,10 @@ def run_test(test_name, executable_path, config_path, scene_path, reference_path
         return False
 
     # ahora vamos a compararlos
+    passed, mse = compare_ppm(output_ppm, reference_ppm)
 
-    if compare_ppm(output_ppm, reference_ppm):
-        print(test_name + " Test aprobado.")
+    if passed:
+        print(f"{test_name} Test aprobado. MSE: {mse:.4f}")
         return True
     else:
         print(test_name + " Test fallido: las imágenes no coinciden dentro de los márgenes aceptables.")
@@ -357,3 +359,4 @@ if __name__ == "__main__":
         if not all_negative_passed:
             print("  -> Fallaron tests negativos.")
         sys.exit(1)
+        

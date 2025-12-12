@@ -9,9 +9,11 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <tbb/global_control.h>
 #include <vector>
 
 int main(int argc, char * argv[]) {
+  tbb::global_control const global_limit(tbb::global_control::max_allowed_parallelism, 128);
   try {
     if (argc != 4) {
       std::cerr << "Error: Invalid number of arguments.\n"
