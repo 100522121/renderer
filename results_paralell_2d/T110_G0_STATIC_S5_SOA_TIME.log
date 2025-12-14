@@ -1,0 +1,45 @@
+--- RUNNING SCENARIO 5 (SOA) | TIME ---
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm...
+Image saved successfully.
+
+ Performance counter stats for '/home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/out/build/default/soa/Release/render-soa /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/ftest/configs/config5.txt /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/ftest/scenes/scene5.txt /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T110_G0_STATIC/s5_soa.ppm' (5 runs):
+
+      1.998.819,98 msec task-clock                       #   92,416 CPUs utilized            ( +-  1,99% )
+             4.122      context-switches                 #    1,994 /sec                     ( +-  4,04% )
+               268      cpu-migrations                   #    0,130 /sec                     ( +-  6,69% )
+            10.846      page-faults                      #    5,246 /sec                     ( +-  2,16% )
+ 5.211.065.074.466      cycles                           #    2,521 GHz                      ( +-  1,97% )
+ 3.944.049.070.943      instructions                     #    0,73  insn per cycle           ( +-  0,00% )
+   418.472.763.961      branches                         #  202,426 M/sec                    ( +-  0,00% )
+     2.746.069.992      branch-misses                    #    0,66% of all branches          ( +-  0,45% )
+14.014.627.707.885      slots                            #    6,779 G/sec                    ( +-  1,49% )
+ 4.018.574.119.890      topdown-retiring                 #     27,3% Retiring                ( +-  0,07% )
+ 1.492.826.171.283      topdown-bad-spec                 #      9,1% Bad Speculation         ( +-  3,20% )
+   824.963.744.378      topdown-fe-bound                 #      5,7% Frontend Bound          ( +-  0,61% )
+ 8.317.606.187.972      topdown-be-bound                 #     57,9% Backend Bound           ( +-  2,47% )
+
+            21,629 +- 0,291 seconds time elapsed  ( +-  1,35% )
+

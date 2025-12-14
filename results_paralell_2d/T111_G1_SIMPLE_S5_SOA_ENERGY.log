@@ -1,0 +1,33 @@
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T111_G1_SIMPLE/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T111_G1_SIMPLE/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T111_G1_SIMPLE/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T111_G1_SIMPLE/s5_soa.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final_2/experiments_batch/EXP_T111_G1_SIMPLE/s5_soa.ppm...
+Image saved successfully.
+
+ Performance counter stats for 'system wide' (5 runs):
+
+          8.291,62 Joules power/energy-pkg/                                                    ( +-  0,52% )
+            434,02 Joules power/energy-ram/                                                    ( +-  0,66% )
+
+            21,166 +- 0,123 seconds time elapsed  ( +-  0,58% )
+

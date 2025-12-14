@@ -13,6 +13,21 @@ perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
     $SLURM_SUBMIT_DIR/s1_soa.ppm
 ==================================================
+ARCHIVO: ./run_s5_aos.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s5-aos
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 5 (AOS) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config5.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene5.txt \
+    $SLURM_SUBMIT_DIR/s5_aos.ppm
+
+==================================================
 ARCHIVO: ./run_s2_soa.sh
 ==================================================
 #!/bin/bash
@@ -36,7 +51,7 @@ ARCHIVO: ./run_s4_soa_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 1 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
@@ -50,7 +65,7 @@ ARCHIVO: ./run_s3_soa_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
@@ -64,11 +79,25 @@ ARCHIVO: ./run_s2_aos_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
     $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
     $SLURM_SUBMIT_DIR/s2_aos.ppm
+==================================================
+ARCHIVO: ./run_s5_aos_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s5-aos-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
+    $SLURM_SUBMIT_DIR/ftest/configs/config5.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene5.txt \
+    $SLURM_SUBMIT_DIR/s5_aos.ppm
 ==================================================
 ARCHIVO: ./run_s2_soa_energy.sh
 ==================================================
@@ -78,11 +107,26 @@ ARCHIVO: ./run_s2_soa_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/configs/config2.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene2.txt \
     $SLURM_SUBMIT_DIR/s2_soa.ppm
+==================================================
+ARCHIVO: ./run_s5_soa.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s5-soa
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+echo "--- RUNNING SCENARIO 5 (SOA) | TIME ---"
+perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config5.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene5.txt \
+    $SLURM_SUBMIT_DIR/s5_soa.ppm
+
 ==================================================
 ARCHIVO: ./run_s4_aos.sh
 ==================================================
@@ -106,7 +150,7 @@ ARCHIVO: ./run_s3_aos_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
     $SLURM_SUBMIT_DIR/ftest/configs/config3.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
@@ -120,11 +164,17 @@ ARCHIVO: ./run_s1_aos_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
     $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
     $SLURM_SUBMIT_DIR/s1_aos.ppm
+==================================================
+ARCHIVO: ./get_hardware.sh
+==================================================
+#!/bin/sh
+# SBATCH --output=./logs/hardware_info.txt
+lscpu
 ==================================================
 ARCHIVO: ./run_s3_aos.sh
 ==================================================
@@ -148,7 +198,7 @@ ARCHIVO: ./run_s4_aos_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 1 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
     $SLURM_SUBMIT_DIR/ftest/configs/config4.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene4.txt \
@@ -168,6 +218,20 @@ perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene3.txt \
     $SLURM_SUBMIT_DIR/s3_soa.ppm
 ==================================================
+ARCHIVO: ./run_s5_soa_energy.sh
+==================================================
+#!/bin/bash
+#SBATCH --job-name=s5-soa-full
+
+set -Eeuo pipefail
+export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
+    $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
+    $SLURM_SUBMIT_DIR/ftest/configs/config5.txt \
+    $SLURM_SUBMIT_DIR/ftest/scenes/scene5.txt \
+    $SLURM_SUBMIT_DIR/s5_soa.ppm
+==================================================
 ARCHIVO: ./run_s1_aos.sh
 ==================================================
 #!/bin/bash
@@ -186,6 +250,7 @@ perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/aos/Release/render-aos \
 ARCHIVO: ./build.sh
 ==================================================
 #!/bin/bash
+
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cmake --preset default
@@ -216,7 +281,7 @@ ARCHIVO: ./run_s1_soa_energy.sh
 set -Eeuo pipefail
 export LD_LIBRARY_PATH="/opt/gcc-14/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-perf stat -r 3 -e task-clock,power/energy-pkg/,power/energy-cores/,power/energy-ram/ \
+perf stat -r 5 -e power/energy-pkg/,power/energy-ram/ \
     $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa \
     $SLURM_SUBMIT_DIR/ftest/configs/config1.txt \
     $SLURM_SUBMIT_DIR/ftest/scenes/scene1.txt \
