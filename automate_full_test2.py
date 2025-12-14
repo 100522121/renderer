@@ -162,44 +162,45 @@ def main():
         for t in THREADS_LIST:
             for g in GRAIN_SIZES:
                 for p in PARTITIONERS:
-                    current_iter += 1
-                    
-                    p_name = p.split("::")[1].replace("()", "").replace("_partitioner", "")
-                    g_name = str(g)
-                    
-                    config_id = f"T{t:03d}_G{g_name}_{p_name.upper()}"
-                    log(f"\n>>> [{current_iter}/{total_iterations}] Config: {config_id} (Hilos: {t}, Grano: {g_name}, Part: {p_name})")
-                    
-                    # 1. PREPARAR CODIGO
-                    restore_files() 
-                    inject_thread_control(FILES_TO_MODIFY["aos_main"], t)
-                    inject_thread_control(FILES_TO_MODIFY["soa_main"], t)
-                    modify_loop_config(FILES_TO_MODIFY["aos_loop"], g, p)
-                    modify_loop_config(FILES_TO_MODIFY["soa_loop"], g, p)
-                    
-                    # 2. COMPILAR
-                    log(f"   [BUILD] Compilando para {config_id}...")
-                    subprocess.call("rm -rf out/ build/", shell=True)
-                    run_command(f"sbatch -p {PARTITION} ./render-scripts/build.sh")
-                    wait_for_jobs_to_finish()
-                    
-                    # 3. EJECUTAR ESCENARIOS
-                    log(f"   [RUN] Lanzando ejecuciones...")
-                    
-                    for scene_num in SCENARIOS:
-                        # Scripts TIEMPO
-                        for arch in ["aos", "soa"]:
-                            script_name = f"run_s{scene_num}_{arch}.sh"
-                            log_name = f"{config_id}_S{scene_num}_{arch.upper()}_TIME.log"
-                            run_command(f"sbatch -p {PARTITION} --output=\"{RESULTS_DIR}/{log_name}\" ./render-scripts/{script_name}")
+                    if ( (t in (111, 100) and g == 4) or (t == 110 and g == 0)):
+                        current_iter += 1
                         
-                        # Scripts ENERGIA
-                        for arch in ["aos", "soa"]:
-                            script_name = f"run_s{scene_num}_{arch}_energy.sh"
-                            log_name = f"{config_id}_S{scene_num}_{arch.upper()}_ENERGY.log"
-                            run_command(f"sbatch -p {PARTITION} --output=\"{RESULTS_DIR}/{log_name}\" ./render-scripts/{script_name}")
-                    
-                    wait_for_jobs_to_finish()
+                        p_name = p.split("::")[1].replace("()", "").replace("_partitioner", "")
+                        g_name = str(g)
+                        
+                        config_id = f"T{t:03d}_G{g_name}_{p_name.upper()}"
+                        log(f"\n>>> [{current_iter}/{total_iterations}] Config: {config_id} (Hilos: {t}, Grano: {g_name}, Part: {p_name})")
+                        
+                        # 1. PREPARAR CODIGO
+                        restore_files() 
+                        inject_thread_control(FILES_TO_MODIFY["aos_main"], t)
+                        inject_thread_control(FILES_TO_MODIFY["soa_main"], t)
+                        modify_loop_config(FILES_TO_MODIFY["aos_loop"], g, p)
+                        modify_loop_config(FILES_TO_MODIFY["soa_loop"], g, p)
+                        
+                        # 2. COMPILAR
+                        log(f"   [BUILD] Compilando para {config_id}...")
+                        subprocess.call("rm -rf out/ build/", shell=True)
+                        run_command(f"sbatch -p {PARTITION} ./render-scripts/build.sh")
+                        wait_for_jobs_to_finish()
+                        
+                        # 3. EJECUTAR ESCENARIOS
+                        log(f"   [RUN] Lanzando ejecuciones...")
+                        
+                        for scene_num in SCENARIOS:
+                            # Scripts TIEMPO
+                            for arch in ["aos", "soa"]:
+                                script_name = f"run_s{scene_num}_{arch}.sh"
+                                log_name = f"{config_id}_S{scene_num}_{arch.upper()}_TIME.log"
+                                run_command(f"sbatch -p {PARTITION} --output=\"{RESULTS_DIR}/{log_name}\" ./render-scripts/{script_name}")
+                            
+                            # Scripts ENERGIA
+                            for arch in ["aos", "soa"]:
+                                script_name = f"run_s{scene_num}_{arch}_energy.sh"
+                                log_name = f"{config_id}_S{scene_num}_{arch.upper()}_ENERGY.log"
+                                run_command(f"sbatch -p {PARTITION} --output=\"{RESULTS_DIR}/{log_name}\" ./render-scripts/{script_name}")
+                        
+                        wait_for_jobs_to_finish()
 
     except KeyboardInterrupt:
         log("\n[ABORT] Detenido por usuario.")
