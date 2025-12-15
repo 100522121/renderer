@@ -7,7 +7,7 @@ import re, csv
 fichero_salida = 'resultados_energia.csv'
 
 # Nombres de las cabeceras del CSV
-cabeceras = ['layout', 'escenario', 'n-threads', 'granularidad', 'energy-pkg', 'energy-ram']
+cabeceras = ['layout', 'escenario', 'modo', 'n-threads', 'granularidad', 'energy-pkg', 'energy-ram']
 
 def extraer_datos():
     """
@@ -17,8 +17,7 @@ def extraer_datos():
     """
     if len(sys.argv) < 2:
         print("[ERROR]: Falta el nombre de la carpeta.")
-        print("[Uso correcto]: python parser.py <nombre_carpeta>")
-        print("[Ejemplo]: python parser.py ENERGY")
+        print("[Uso correcto]: python3 parser.py <nombre_carpeta>")
         return
 
     # Capturamos el nombre de la carpeta que pasaste
@@ -35,15 +34,17 @@ def extraer_datos():
     # Recorremos todos los ficheros de la CARPETA OBJETIVO
     for fichero_procesado in os.listdir(carpeta_objetivo):
         if fichero_procesado.endswith(".log"):
-            # Procesamos el nombre del fichero en formato: T032_G000_s1_aos.log
-            patron = r"T(\d+)_G(\d+)_s(\d+)_([a-zA-Z]+)\.log"
+            # Procesamos el nombre del fichero en formato:
+            # T016_G0_AUTO_S5_AOS_ENERGY.log
+            patron = r"T(\d+)_G(\d+)_([A-Z]+)_S(\d+)_([A-Z]+)_ENERGY\.log"
             match = re.search(patron, fichero_procesado)
             
             if match:
                 n_threads = int(match.group(1))
                 granularidad = int(match.group(2))
-                escenario = match.group(3)
-                layout = match.group(4)
+                modo = match.group(3)        # AUTO / SIMPLE / STATIC
+                escenario = match.group(4)   # S5
+                layout = match.group(5)      # AOS / SOA
             else:
                 print(f"[ERROR]: El fichero '{fichero_procesado}' no cumple el formato válido.")
                 continue
@@ -75,6 +76,7 @@ def extraer_datos():
             fila = {
                 'layout': layout,
                 'escenario': escenario,
+                'modo': modo,
                 'n-threads': n_threads,
                 'granularidad': granularidad,
                 'energy-pkg': energy_pkg,
