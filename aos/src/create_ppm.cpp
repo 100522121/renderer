@@ -42,7 +42,8 @@ namespace rendering {
                                      static_cast<int>(std::clamp(b_val * 255.999, 0.0, 255.0))};
             }
           }
-        });
+        },
+        tbb::auto_partitioner());
 
     std::cout << "\nDone rendering.\n";
     return image;

@@ -35,23 +35,23 @@ namespace rendering {
     auto const total_pixels = static_cast<size_t>(pov.width) * static_cast<size_t>(pov.getHeight());
     std::vector<uint8_t> r_channel(total_pixels), g_channel(total_pixels), b_channel(total_pixels);
     tbb::parallel_for(
-        tbb::blocked_range<int>(0, pov.getHeight()), [&](tbb::blocked_range<int> const & range) {
+        tbb::blocked_range<int>(0, pov.getHeight()),
+        [&](tbb::blocked_range<int> const & range) {
           for (int j = range.begin(); j != range.end(); ++j) {
             for (int i = 0; i < pov.width; ++i) {
               render::vector const avg_color = calculate_pixel_color(i, j, ctx);
               double const r_val             = std::pow(avg_color.getX(), 1.0 / config.gamma);
               double const g_val             = std::pow(avg_color.getY(), 1.0 / config.gamma);
               double const b_val             = std::pow(avg_color.getZ(), 1.0 / config.gamma);
-              // truncado robusto
               size_t const index =
                   static_cast<size_t>(j) * static_cast<size_t>(pov.width) + static_cast<size_t>(i);
-              // Escritura concurrente segura ya que 'index' es disjunto para cada iteración
               r_channel[index] = trunc255(r_val);
               g_channel[index] = trunc255(g_val);
               b_channel[index] = trunc255(b_val);
             }
           }
-        });
+        },
+        tbb::auto_partitioner());
 
     std::cout << "\nDone rendering.\n";
     std::cout << "Saving image to " << output_filename << "...\n";
