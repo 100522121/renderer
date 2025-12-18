@@ -1,5 +1,0 @@
---- RUNNING SCENARIO 5 (SOA) | TIME ---
-Workload failed: No existe el fichero o el directorio
-Workload failed: No existe el fichero o el directorio
-Workload failed: No existe el fichero o el directorio
-/var/spool/slurm/slurmd/job156503/slurm_script: línea 11: 1298849 Violación de segmento  perf stat -r 5 $SLURM_SUBMIT_DIR/out/build/default/soa/Release/render-soa $SLURM_SUBMIT_DIR/ftest/configs/config5.txt $SLURM_SUBMIT_DIR/ftest/scenes/scene5.txt $SLURM_SUBMIT_DIR/s5_soa.ppm

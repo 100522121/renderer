@@ -1,9 +1,0 @@
--- Configuring done (0.3s)
--- Generating done (0.3s)
--- Build files have been written to: /home/alumnos/a0524298/proyecto_final_2/render-2025-par-p81-04/out/build/default
-ninja: no work to do.
--- Found clang-tidy: /usr/bin/clang-tidy-20
--- Configuring done (0.3s)
--- Generating done (0.3s)
--- Build files have been written to: /home/alumnos/a0524298/proyecto_final_2/render-2025-par-p81-04/out/build/clang-tidy
-ninja: no work to do.
