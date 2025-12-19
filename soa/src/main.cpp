@@ -13,7 +13,7 @@
 #include <vector>
 
 int main(int argc, char * argv[]) {
-  tbb::global_control const global_limit(tbb::global_control::max_allowed_parallelism, 64);
+  tbb::global_control const global_limit(tbb::global_control::max_allowed_parallelism, 128);
   try {
     if (argc != 4) {
       std::cerr << "Error: Invalid number of arguments.\n"

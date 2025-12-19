@@ -1,0 +1,33 @@
+Rendering a 1200x675 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0472753/PROYECTO_ARQUI_2/render-2025-par-p81-04/s3_soa.ppm...
+Image saved successfully.
+Rendering a 1200x675 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0472753/PROYECTO_ARQUI_2/render-2025-par-p81-04/s3_soa.ppm...
+Image saved successfully.
+Rendering a 1200x675 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0472753/PROYECTO_ARQUI_2/render-2025-par-p81-04/s3_soa.ppm...
+Image saved successfully.
+Rendering a 1200x675 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0472753/PROYECTO_ARQUI_2/render-2025-par-p81-04/s3_soa.ppm...
+Image saved successfully.
+Rendering a 1200x675 image (SOA Parallel)...
+
+Done rendering.
+Saving image to /home/alumnos/a0472753/PROYECTO_ARQUI_2/render-2025-par-p81-04/s3_soa.ppm...
+Image saved successfully.
+
+ Performance counter stats for 'system wide' (5 runs):
+
+          2.879,97 Joules power/energy-pkg/                                                    ( +-  2,37% )
+            153,19 Joules power/energy-ram/                                                    ( +-  2,50% )
+
+             9,591 +- 0,234 seconds time elapsed  ( +-  2,44% )
+

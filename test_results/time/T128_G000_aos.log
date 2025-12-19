@@ -1,0 +1,50 @@
+--- RUNNING SCENARIO 5 (AOS) | TIME ---
+Rendering a 1800x1012 image (AOS)...
+Starting parallel rendering (AOS)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (AOS)...
+Starting parallel rendering (AOS)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (AOS)...
+Starting parallel rendering (AOS)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (AOS)...
+Starting parallel rendering (AOS)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm...
+Image saved successfully.
+Rendering a 1800x1012 image (AOS)...
+Starting parallel rendering (AOS)...
+
+Done rendering.
+Saving image to /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm...
+Image saved successfully.
+
+ Performance counter stats for '/home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/out/build/default/aos/Release/render-aos /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/ftest/configs/config5.txt /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/ftest/scenes/scene5.txt /home/alumnos/a0524298/proyecto_final/render-2025-par-p81-04/s5_aos.ppm' (5 runs):
+
+      2.009.273,33 msec task-clock                       #   96,034 CPUs utilized            ( +-  0,59% )
+             3.621      context-switches                 #    1,786 /sec                     ( +-  2,06% )
+               234      cpu-migrations                   #    0,115 /sec                     ( +-  7,59% )
+             8.256      page-faults                      #    4,073 /sec                     ( +-  3,58% )
+ 5.230.692.052.219      cycles                           #    2,581 GHz                      ( +-  0,56% )
+ 3.944.217.229.434      instructions                     #    0,75  insn per cycle           ( +-  0,00% )
+   418.475.048.701      branches                         #  206,457 M/sec                    ( +-  0,00% )
+     2.690.665.622      branch-misses                    #    0,64% of all branches          ( +-  0,42% )
+13.644.083.960.030      slots                            #    6,731 G/sec                    ( +-  0,42% )
+ 4.031.484.601.566      topdown-retiring                 #     28,3% Retiring                ( +-  0,11% )
+ 1.249.295.308.507      topdown-bad-spec                 #      8,7% Bad Speculation         ( +-  3,53% )
+   854.597.603.893      topdown-fe-bound                 #      6,0% Frontend Bound          ( +-  0,59% )
+ 8.001.271.365.200      topdown-be-bound                 #     56,9% Backend Bound           ( +-  0,69% )
+
+            20,923 +- 0,113 seconds time elapsed  ( +-  0,54% )
+
