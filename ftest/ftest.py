@@ -154,6 +154,7 @@ def run_test(test_name, executable_path, config_path, scene_path, reference_path
         return True
     else:
         print(test_name + " Test fallido: las imágenes no coinciden dentro de los márgenes aceptables.")
+        print(f"{test_name} Test fallido. MSE: {mse:.4f}")
         return False
 
 def run_negative_test(test_name, executable_path, args):
